@@ -323,11 +323,11 @@ export default function PlasmaDisplayPage() {
   const isArenaTimerDone = matchStatus === 'TIMER_COMPLETED'
 
   return (
-    <div className="h-screen w-screen bg-[#0B0A16] text-slate-100 flex flex-col justify-between selection:bg-[#FFD451] selection:text-slate-950 font-sans overflow-hidden select-none">
+    <div className="h-screen w-screen bg-gradient-to-b from-[#FF6F9C] via-[#FFB88E] to-[#FFD684] text-slate-900 flex flex-col justify-between selection:bg-[#FFD451] selection:text-slate-950 font-sans overflow-hidden select-none">
       {/* =========================================================================
           TOP BROADCAST BAR (CLEAN, JUDUL MATCH GEDE, BEBAS SAMPAH)
       ========================================================================= */}
-      <header className="bg-slate-900/95 border-b border-slate-800/80 px-4 sm:px-6 py-2.5 flex items-center justify-between shrink-0 shadow-2xl">
+      <header className="bg-white/35 backdrop-blur-md border-b-[3px] border-white/85 px-4 sm:px-6 py-2.5 flex items-center justify-between shrink-0 shadow-lg">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 flex items-center justify-center font-black text-xl sm:text-2xl md:text-3xl shadow-[0_0_25px_rgba(251,191,36,0.5)] shrink-0">
             🏆
@@ -370,7 +370,7 @@ export default function PlasmaDisplayPage() {
               <span>SIAP TANDING</span>
             </div>
           ) : (
-            <div className="flex items-center gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-slate-800/80 border border-slate-700 text-slate-400 text-xs sm:text-sm font-bold uppercase tracking-wider">
+            <div className="flex items-center gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-white/80 border-2 border-white text-slate-700 text-xs sm:text-sm font-bold uppercase tracking-wider shadow-sm">
               <Lock className="w-3.5 h-3.5 text-slate-500" />
               <span>STANDBY</span>
             </div>
@@ -396,7 +396,7 @@ export default function PlasmaDisplayPage() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: -10 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="flex-1 min-h-0 bg-slate-900/90 border-2 border-amber-500/50 rounded-2xl sm:rounded-3xl p-3 sm:p-4 flex flex-col shadow-[0_0_50px_rgba(245,158,11,0.2)] backdrop-blur-md overflow-hidden"
+              className="flex-1 min-h-0 bg-white/35 border-[3px] border-white/85 rounded-2xl sm:rounded-3xl p-3 sm:p-4 flex flex-col shadow-xl backdrop-blur-md overflow-hidden"
             >
               {/* Header Kartu Hasil Terpadu */}
               <div className="flex items-center justify-between py-1 pb-2 border-b border-slate-800 shrink-0">
@@ -435,7 +435,7 @@ export default function PlasmaDisplayPage() {
 
                   // Rank Badge
                   let rankBadge = (
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl font-black text-xs sm:text-sm md:text-base flex items-center justify-center bg-slate-800 text-slate-400 border border-slate-700 shrink-0">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl font-black text-xs sm:text-sm md:text-base flex items-center justify-center bg-[#FFD451] text-slate-900 border-2 border-white shrink-0 shadow-sm">
                       {position}
                     </div>
                   )
@@ -483,7 +483,7 @@ export default function PlasmaDisplayPage() {
                           ? 'bg-gradient-to-r from-yellow-500/20 via-amber-500/15 to-slate-800/90 border-2 border-yellow-400/70 shadow-[0_0_25px_rgba(250,204,21,0.25)]'
                           : position <= 3
                           ? 'bg-gradient-to-r from-slate-800/90 to-slate-800/70 border-amber-500/40'
-                          : 'bg-slate-800/70 border-slate-700/70'
+                          : 'bg-white/95 border-white/85 text-slate-900 shadow-sm'
                       }`}
                     >
                       {/* Left: Rank + Huge Bib + Full Name */}
@@ -514,8 +514,8 @@ export default function PlasmaDisplayPage() {
                           <div
                             className={`font-mono font-black text-base sm:text-xl md:text-2xl lg:text-3xl px-3 sm:px-5 py-0.5 sm:py-1 rounded-xl border tabular-nums shadow-inner ${
                               position === 1
-                                ? 'bg-slate-950 text-amber-300 border-amber-400/60 shadow-[0_0_15px_rgba(251,191,36,0.3)]'
-                                : 'bg-slate-950 text-emerald-400 border-emerald-500/40 shadow-[0_0_10px_rgba(52,211,153,0.2)]'
+                                ? 'bg-[#FFD451] text-slate-900 border-white shadow-sm'
+                                : 'bg-[#FF6F9C] text-white border-white/85 shadow-sm'
                             }`}
                           >
                             {timerDisplay}
@@ -544,7 +544,7 @@ export default function PlasmaDisplayPage() {
               {/* ===================================================================
                   PANEL KIRI: WASIT DISPLAY (URUTAN POSISI ARENA)
               =================================================================== */}
-              <section className="bg-slate-900/80 border border-slate-800/90 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3 flex flex-col shadow-2xl relative overflow-hidden backdrop-blur-md h-full min-h-0">
+              <section className="bg-white/35 border-[3px] border-white/85 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3 flex flex-col shadow-xl relative overflow-hidden backdrop-blur-md h-full min-h-0">
                 {/* Header Clean: Bebas Standby */}
                 <div className="flex items-center justify-between pb-1.5 sm:pb-2 border-b border-slate-800 shrink-0">
                   <div className="flex items-center gap-2">
@@ -573,7 +573,7 @@ export default function PlasmaDisplayPage() {
                     const isDnf = p.status === 'dnf'
 
                     let rankBadge = (
-                      <div className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 rounded-lg sm:rounded-xl font-black text-xs sm:text-sm flex items-center justify-center bg-slate-800 text-slate-400 border border-slate-700 shrink-0">
+                      <div className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 rounded-lg sm:rounded-xl font-black text-xs sm:text-sm flex items-center justify-center bg-[#FFD451] text-slate-900 border border-white shrink-0 shadow-sm">
                         {position}
                       </div>
                     )
@@ -616,7 +616,7 @@ export default function PlasmaDisplayPage() {
                             ? 'bg-gradient-to-r from-red-950/80 via-red-900/60 to-red-950/80 border-2 border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.3)]'
                             : position === 1
                             ? 'bg-gradient-to-r from-yellow-500/15 via-amber-500/10 to-slate-800/80 border-yellow-500/50 shadow-sm'
-                            : 'bg-slate-800/70 border-slate-700/70'
+                            : 'bg-white/95 border-white/85 text-slate-900 shadow-sm'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
@@ -653,7 +653,7 @@ export default function PlasmaDisplayPage() {
               {/* ===================================================================
                   PANEL KANAN: TIMER DISPLAY (STOPWATCH & URUTAN SPLIT)
               =================================================================== */}
-              <section className="bg-slate-900/80 border border-slate-800/90 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3 flex flex-col shadow-2xl relative overflow-hidden backdrop-blur-md h-full min-h-0">
+              <section className="bg-white/35 border-[3px] border-white/85 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3 flex flex-col shadow-xl relative overflow-hidden backdrop-blur-md h-full min-h-0">
                 {/* Header Clean: Bebas Standby */}
                 <div className="flex items-center justify-between pb-1.5 sm:pb-2 border-b border-slate-800 shrink-0">
                   <div className="flex items-center gap-2">
@@ -672,7 +672,7 @@ export default function PlasmaDisplayPage() {
 
                 {/* STOPWATCH MASTER NEON DISPLAY (COMPACT, GLOWING, SHIFT FIT) */}
                 <div className="my-1.5 shrink-0">
-                  <div className="bg-slate-950/95 border-2 border-slate-800 rounded-2xl py-2 px-4 text-center shadow-inner relative overflow-hidden">
+                  <div className="bg-[#8758CA] border-[3px] border-white/85 rounded-2xl py-2 px-4 text-center shadow-lg relative overflow-hidden text-white">
                     <div className="font-mono font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-amber-300 tracking-wider tabular-nums leading-none select-none drop-shadow-[0_0_20px_rgba(251,191,36,0.5)]">
                       {formatTime(elapsedMs)}
                     </div>
@@ -700,10 +700,10 @@ export default function PlasmaDisplayPage() {
                           isSlotDnf
                             ? 'bg-red-950/50 border-red-500/60 text-red-300'
                             : isFilled
-                            ? 'bg-slate-800/90 border-emerald-500/50 shadow-sm'
+                            ? 'bg-white/95 border-emerald-400 shadow-sm text-slate-900'
                             : isNextSlot
-                            ? 'bg-slate-800/50 border-amber-400 ring-2 ring-amber-400/30 animate-pulse'
-                            : 'bg-slate-900/60 border-slate-800/80 text-slate-500'
+                            ? 'bg-[#FFD451]/90 border-white ring-2 ring-[#FFD451] animate-pulse text-slate-900'
+                            : 'bg-white/60 border-white/70 text-slate-500'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
@@ -719,7 +719,7 @@ export default function PlasmaDisplayPage() {
                                 ? 'bg-amber-600 text-white font-black'
                                 : isFilled
                                 ? 'bg-slate-700 text-white'
-                                : 'bg-slate-800 text-slate-500 border border-slate-700'
+                                : 'bg-white/80 text-slate-500 border border-white'
                             }`}
                           >
                             {isSlotDnf ? 'DNF' : `#${position}`}
@@ -735,10 +735,10 @@ export default function PlasmaDisplayPage() {
                               isSlotDnf
                                 ? 'bg-red-600 text-white border-red-400'
                                 : isFilled
-                                ? 'bg-slate-950 text-emerald-400 border-emerald-500/40 tracking-wider shadow-[0_0_10px_rgba(52,211,153,0.2)]'
+                                ? 'bg-[#FF6F9C] text-white border-white/85 tracking-wider shadow-sm'
                                 : isNextSlot
-                                ? 'bg-slate-950/60 text-amber-300 border-amber-500/40 animate-pulse'
-                                : 'bg-slate-950/40 text-slate-600 border-slate-800'
+                                ? 'bg-[#8758CA] text-white border-white/85 animate-pulse'
+                                : 'bg-white/50 text-slate-400 border-white/60'
                             }`}
                           >
                             {isSlotDnf ? 'DNF' : isFilled ? splitRecord.timer : '--.--.--'}

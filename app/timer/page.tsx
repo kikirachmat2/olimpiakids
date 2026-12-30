@@ -334,7 +334,7 @@ export default function TimerPage() {
   // =========================================================================
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-blue-900 via-blue-950 to-slate-950 flex flex-col items-center justify-center p-4 selection:bg-amber-400 selection:text-slate-950">
+      <div className="min-h-screen bg-gradient-to-b from-[#FF6F9C] via-[#FFB88E] to-[#FFD684] flex flex-col items-center justify-center p-4 selection:bg-[#FFD451] selection:text-slate-950">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -387,7 +387,7 @@ export default function TimerPage() {
 
   if (isMatchLocked || isMatchFinal) {
     return (
-      <div className="min-h-screen bg-[#0B0A16] text-slate-100 flex flex-col justify-between selection:bg-[#FFD451] selection:text-slate-950 font-sans p-4">
+      <div className="min-h-screen bg-gradient-to-b from-[#FF6F9C] via-[#FFB88E] to-[#FFD684] text-slate-900 flex flex-col justify-between selection:bg-[#FFD451] selection:text-slate-950 font-sans p-4">
         {/* Header Minimal */}
         <header className="max-w-md w-full mx-auto flex items-center justify-between pb-3 border-b border-slate-800">
           <div className="flex items-center gap-2.5">
@@ -401,7 +401,7 @@ export default function TimerPage() {
           </div>
           <button
             onClick={() => setIsAuthenticated(false)}
-            className="p-2 bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 rounded-xl border border-slate-700"
+            className="p-2 bg-white/80 hover:bg-red-100 text-slate-700 hover:text-red-600 rounded-xl border-2 border-white shadow-sm"
             title="Keluar"
           >
             <LogOut className="w-4 h-4" />
@@ -413,7 +413,7 @@ export default function TimerPage() {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-slate-900 border-2 border-slate-800 rounded-3xl p-7 text-center shadow-2xl space-y-4"
+            className="bg-white/95 border-[3px] border-white rounded-3xl p-7 text-center shadow-2xl space-y-4 text-slate-900"
           >
             <div className="w-16 h-16 rounded-2xl bg-amber-400/10 border border-amber-400/30 text-amber-300 flex items-center justify-center mx-auto text-2xl">
               <Lock className="w-8 h-8" />
@@ -453,7 +453,7 @@ export default function TimerPage() {
   const targetCount = activeFinishersTarget > 0 ? activeFinishersTarget : Math.max(1, participantsList.length)
 
   return (
-    <div className="h-[100dvh] overflow-hidden bg-[#0B0A16] text-slate-100 flex flex-col justify-between selection:bg-[#FFD451] selection:text-slate-950 font-sans p-3 sm:p-4">
+    <div className="h-[100dvh] overflow-hidden bg-gradient-to-b from-[#FF6F9C] via-[#FFB88E] to-[#FFD684] text-slate-900 flex flex-col justify-between selection:bg-[#FFD451] selection:text-slate-950 font-sans p-3 sm:p-4">
       {/* Top Header */}
       <header className="max-w-md w-full mx-auto flex items-center justify-between pb-3 border-b border-slate-800 shrink-0">
         <div className="flex items-center gap-2.5">
@@ -470,7 +470,7 @@ export default function TimerPage() {
 
         <button
           onClick={() => setIsResetConfirmOpen(true)}
-          className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 rounded-xl text-xs font-bold border border-slate-700 flex items-center gap-1 shadow-sm"
+          className="px-2.5 py-1.5 bg-white/80 hover:bg-white active:scale-95 text-slate-800 rounded-xl text-xs font-bold border-2 border-white flex items-center gap-1 shadow-sm"
           title="Reset Stopwatch"
         >
           <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
@@ -482,7 +482,7 @@ export default function TimerPage() {
       <main className="max-w-md w-full mx-auto flex-1 flex flex-col justify-between py-3 space-y-3 min-h-0">
         {/* BIG NEON STOPWATCH DISPLAY */}
         <div
-          className={`bg-slate-900 border-2 rounded-3xl p-4 sm:p-5 text-center shadow-2xl relative overflow-hidden shrink-0 transition-colors duration-150 ${
+          className={`bg-[#8758CA] text-white border-[3px] border-white/85 rounded-3xl p-4 sm:p-5 text-center shadow-xl relative overflow-hidden shrink-0 transition-colors duration-150 ${
             splitFlash ? 'border-emerald-400 ring-4 ring-emerald-400/20' : 'border-slate-800'
           }`}
         >
@@ -539,14 +539,14 @@ export default function TimerPage() {
         </div>
 
         {/* LIST SPLIT TERCATAT */}
-        <div className="flex-1 bg-slate-900/80 border border-slate-800 rounded-2xl p-3 flex flex-col min-h-0 overflow-hidden">
+        <div className="flex-1 bg-white/35 backdrop-blur-md border-[3px] border-white/85 rounded-2xl p-3 flex flex-col min-h-0 overflow-hidden shadow-lg">
           <div className="flex items-center justify-between pb-2 border-b border-slate-800 text-xs font-black uppercase tracking-wider text-slate-400 shrink-0">
             <span>SPLIT WAKTU</span>
             <div className="flex items-center gap-2">
               {(isRunning || isCompleted) && session.splits.length > 0 && (
                 <button
                   onClick={handleUndoSplit}
-                  className="px-2 py-0.5 bg-slate-800 hover:bg-amber-500/20 text-amber-300 rounded-lg border border-slate-700 text-[10px] font-black uppercase tracking-wider transition-colors"
+                  className="px-2 py-0.5 bg-[#FFD451] hover:bg-amber-300 text-slate-900 rounded-lg border border-white text-[10px] font-black uppercase tracking-wider transition-colors shadow-sm"
                   title="Batalkan split terakhir"
                 >
                   Undo
@@ -565,7 +565,7 @@ export default function TimerPage() {
               session.splits.map((s) => (
                 <div
                   key={s.position}
-                  className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 font-mono"
+                  className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/95 border-2 border-white font-mono text-slate-900 shadow-sm"
                 >
                   <div className="flex items-center gap-2">
                     <span className="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-black flex items-center justify-center border border-amber-400/30">
@@ -591,7 +591,7 @@ export default function TimerPage() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-2xl space-y-4 text-center"
+              className="w-full max-w-sm bg-white/95 border-[3px] border-white rounded-3xl p-5 shadow-2xl space-y-4 text-center text-slate-900"
             >
               <div className="w-12 h-12 bg-amber-400/10 text-amber-300 rounded-2xl flex items-center justify-center mx-auto">
                 <RotateCcw className="w-6 h-6" />
@@ -606,7 +606,7 @@ export default function TimerPage() {
               <div className="flex items-center gap-2 pt-2">
                 <button
                   onClick={() => setIsResetConfirmOpen(false)}
-                  className="flex-1 py-2.5 bg-slate-800 text-slate-300 rounded-xl text-xs font-bold"
+                  className="flex-1 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold"
                 >
                   Batal
                 </button>

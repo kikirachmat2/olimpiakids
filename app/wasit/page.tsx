@@ -65,8 +65,8 @@ function WasitReorderCard({
         isDnf
           ? 'bg-red-950/35 border-red-500/60'
           : position === 1
-          ? 'bg-slate-900 border-amber-400/70 shadow-sm'
-          : 'bg-slate-900/80 border-slate-800'
+          ? 'bg-white border-[#FFD451] shadow-md text-slate-900'
+          : 'bg-white/95 border-white/85 text-slate-900 shadow-sm'
       }`}
     >
       {/* Left: Grip Handle + Rank Badge + Bib & Name */}
@@ -132,7 +132,7 @@ function WasitReorderCard({
             onChange={(e) => onManualTimeChange(p.bib_number, e.target.value)}
             disabled={isFinal}
             placeholder="00:00.00"
-            className="w-20 sm:w-24 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-1.5 py-1.5 text-center font-mono font-black text-xs sm:text-sm text-amber-300 tracking-wider focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-20 sm:w-24 bg-[#FF6F9C] border-2 border-white focus:border-[#FFD451] rounded-xl px-1.5 py-1.5 text-center font-mono font-black text-xs sm:text-sm text-white tracking-wider focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed shadow-sm"
           />
         )}
 
@@ -857,7 +857,7 @@ export default function WasitPage() {
   // =========================================================================
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-blue-900 via-blue-950 to-slate-950 flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-b from-[#FF6F9C] via-[#FFB88E] to-[#FFD684] flex flex-col items-center justify-center p-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -910,9 +910,9 @@ export default function WasitPage() {
 
   if (viewMode === 'MATCH_LIST') {
     return (
-      <div className="min-h-screen bg-[#0B0A16] text-slate-100 flex flex-col justify-between selection:bg-[#FFD451] selection:text-slate-950 font-sans">
+      <div className="min-h-screen bg-gradient-to-b from-[#FF6F9C] via-[#FFB88E] to-[#FFD684] text-slate-900 flex flex-col justify-between selection:bg-[#FFD451] selection:text-slate-950 font-sans">
         {/* Top Navbar */}
-        <header className="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+        <header className="sticky top-0 z-30 bg-white/35 backdrop-blur-md border-b-[3px] border-white/85 px-4 py-3 shadow-sm">
           <div className="max-w-xl mx-auto flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <span className="text-2xl">👑</span>
@@ -1009,8 +1009,8 @@ export default function WasitPage() {
                     isUnlocked
                       ? 'bg-gradient-to-r from-emerald-950/40 to-slate-900 border-emerald-500/60 ring-2 ring-emerald-500/20'
                       : isFinal
-                      ? 'bg-slate-900/90 border-amber-500/30'
-                      : 'bg-slate-900/70 hover:bg-slate-800/80 border-slate-800'
+                      ? 'bg-white border-[#FFD451] shadow-md text-slate-900'
+                      : 'bg-white/90 hover:bg-white border-white/85 text-slate-900 shadow-sm'
                   }`}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
@@ -1054,7 +1054,7 @@ export default function WasitPage() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-2xl space-y-4"
+                className="w-full max-w-md bg-white/95 border-[3px] border-white rounded-3xl p-5 shadow-2xl space-y-4 text-slate-900"
               >
                 <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                   <h3 className="font-display font-black text-base text-white uppercase flex items-center gap-2">
@@ -1084,7 +1084,7 @@ export default function WasitPage() {
                         setTargetMatchId(mId === 12 ? 1 : mId + 1)
                       }
                     }}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400"
+                    className="w-full bg-white border-2 border-pink-200 rounded-xl p-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#FF6F9C]"
                   >
                     {matches.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -1105,7 +1105,7 @@ export default function WasitPage() {
                       const p = (srcM?.participants || []).find((item) => item.bib_number === bib)
                       if (p) setSelectedChildToMove({ matchId: sourceMoveMatchId, participant: p })
                     }}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400"
+                    className="w-full bg-white border-2 border-pink-200 rounded-xl p-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#FF6F9C]"
                   >
                     {(matches.find((item) => item.id === sourceMoveMatchId)?.participants || []).map((p) => (
                       <option key={p.bib_number} value={p.bib_number}>
@@ -1121,7 +1121,7 @@ export default function WasitPage() {
                   <select
                     value={targetMatchId}
                     onChange={(e) => setTargetMatchId(Number(e.target.value))}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400"
+                    className="w-full bg-white border-2 border-pink-200 rounded-xl p-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#FF6F9C]"
                   >
                     {matches.map((m) => {
                       const count = m.participants ? m.participants.length : 0
@@ -1168,7 +1168,7 @@ export default function WasitPage() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-2xl space-y-4"
+                className="w-full max-w-sm bg-white/95 border-[3px] border-white rounded-3xl p-5 shadow-2xl space-y-4 text-slate-900"
               >
                 <div className="text-center space-y-1">
                   <div className="w-12 h-12 bg-red-500/20 text-red-400 rounded-2xl flex items-center justify-center mx-auto mb-2">
@@ -1191,7 +1191,7 @@ export default function WasitPage() {
                     value={resetConfirmText}
                     onChange={(e) => setResetConfirmText(e.target.value)}
                     placeholder="RESET"
-                    className="w-full bg-slate-950 border border-red-500/50 rounded-xl px-3 py-2 text-center text-sm font-black text-red-300"
+                    className="w-full bg-red-50 border-2 border-red-300 rounded-xl px-3 py-2 text-center text-sm font-black text-red-700"
                   />
                 </div>
 
@@ -1203,7 +1203,7 @@ export default function WasitPage() {
                     value={emergencyPin}
                     onChange={(e) => setEmergencyPin(e.target.value)}
                     placeholder="Master PIN (4 Digit)"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-center text-lg font-black tracking-widest text-white"
+                    className="w-full bg-white border-2 border-pink-200 rounded-xl px-3 py-2.5 text-center text-lg font-black tracking-widest text-slate-900"
                     autoFocus
                   />
                 </div>
@@ -1276,9 +1276,9 @@ export default function WasitPage() {
     (participants.length > 0 && participants.every((p) => p.status === 'dnf'))
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950 font-sans pb-24">
+    <div className="min-h-screen bg-gradient-to-b from-[#FF6F9C] via-[#FFB88E] to-[#FFD684] text-slate-900 flex flex-col justify-between selection:bg-[#FFD451] selection:text-slate-950 font-sans pb-24">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 py-2.5">
+      <header className="sticky top-0 z-30 bg-white/35 backdrop-blur-md border-b-[3px] border-white/85 px-3 py-2.5 shadow-sm">
         <div className="max-w-xl mx-auto flex items-center justify-between gap-2">
           <button
             onClick={() => setViewMode('MATCH_LIST')}
@@ -1336,7 +1336,7 @@ export default function WasitPage() {
         <div
           className={`p-3 sm:p-3.5 rounded-2xl border transition-all ${
             isLocked
-              ? 'bg-slate-900/95 border-amber-500/60 shadow-lg'
+              ? 'bg-white border-[#FFD451] shadow-lg text-slate-900'
               : isFinal
               ? 'bg-amber-950/20 border-amber-400/50'
               : 'bg-emerald-950/20 border-emerald-500/50'
@@ -1450,7 +1450,7 @@ export default function WasitPage() {
       </main>
 
       {/* STICKY BOTTOM ACTION BAR */}
-      <footer className="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl">
+      <footer className="fixed bottom-0 left-0 right-0 z-40 bg-white/85 backdrop-blur-md border-t-[3px] border-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl">
         <div className="max-w-xl mx-auto flex items-center gap-2.5">
           {isFinal ? (
             currentMatchIdx < matches.length - 1 ? (
@@ -1624,7 +1624,7 @@ export default function WasitPage() {
                     value={resetConfirmText}
                     onChange={(e) => setResetConfirmText(e.target.value)}
                     placeholder="RESET"
-                    className="w-full bg-slate-950 border border-red-500/50 rounded-xl px-3 py-2 text-center text-sm font-black text-red-300"
+                    className="w-full bg-red-50 border-2 border-red-300 rounded-xl px-3 py-2 text-center text-sm font-black text-red-700"
                   />
                 </div>
               )}
