@@ -335,10 +335,10 @@ export default function PlasmaDisplayPage() {
           <div className="min-w-0">
             <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
               {/* JUDUL MATCH BESAR & MENCOLOK */}
-              <span className="font-display font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-amber-300 tracking-wider uppercase drop-shadow-[0_2px_10px_rgba(251,191,36,0.5)] truncate">
+              <span className="font-display font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-white tracking-wider uppercase drop-shadow-sm truncate">
                 {displayedMatch?.title || `MATCH ${displayedMatchId}`}
               </span>
-              <span className="text-xs sm:text-sm md:text-base bg-amber-400/20 text-amber-300 font-black px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-lg border border-amber-400/40 shadow-inner shrink-0">
+              <span className="text-xs sm:text-sm md:text-base bg-white/95 text-[#8758CA] font-black px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-lg border-2 border-white shadow-sm shrink-0">
                 Match {displayedMatchId} / {matches.length}
               </span>
               <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#FF6F9C] to-[#FC93EF] text-white text-[10px] font-black tracking-widest uppercase border border-white/60 shrink-0">
@@ -351,7 +351,7 @@ export default function PlasmaDisplayPage() {
         {/* Global Status Pill */}
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           {isLockedFinal ? (
-            <div className="flex items-center gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-amber-500/20 to-yellow-500/20 border-2 border-yellow-400/80 text-yellow-300 text-xs sm:text-sm md:text-base font-black uppercase tracking-wider shadow-[0_0_20px_rgba(250,204,21,0.4)]">
+            <div className="flex items-center gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-emerald-600 border-2 border-white text-white text-xs sm:text-sm md:text-base font-black uppercase tracking-wider shadow-md">
               <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400" />
               <span>HASIL RESMI TERKUNCI</span>
             </div>
@@ -407,8 +407,8 @@ export default function PlasmaDisplayPage() {
                   </h2>
                 </div>
 
-                <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-black uppercase tracking-wider">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-emerald-600 border border-white text-white text-xs font-black uppercase tracking-wider shadow-sm">
+                  <Sparkles className="w-3.5 h-3.5 text-white" />
                   <span>SAH</span>
                 </div>
               </div>
@@ -482,23 +482,23 @@ export default function PlasmaDisplayPage() {
                           : position === 1
                           ? 'bg-gradient-to-r from-yellow-500/20 via-amber-500/15 to-slate-800/90 border-2 border-yellow-400/70 shadow-[0_0_25px_rgba(250,204,21,0.25)]'
                           : position <= 3
-                          ? 'bg-gradient-to-r from-slate-800/90 to-slate-800/70 border-amber-500/40'
+                          ? 'bg-[#FFFBEB] border-[#FFD451] text-slate-900 shadow-md'
                           : 'bg-white/95 border-white/85 text-slate-900 shadow-sm'
                       }`}
                     >
-                      {/* Left: Rank + Huge Bib + Full Name */}
+                      {/* Left: Rank + Bib & Full Name (same large size) */}
                       <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
                         {rankBadge}
 
                         <div className="flex items-baseline gap-2.5 sm:gap-4 min-w-0">
                           <span
-                            className={`font-mono font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl tracking-wider leading-none shrink-0 ${
-                              isDnf ? 'text-red-300' : 'text-amber-300'
+                            className={`font-mono font-black text-xl sm:text-2xl md:text-3xl tracking-wider leading-none shrink-0 ${
+                              isDnf ? 'text-red-700' : 'text-[#8758CA]'
                             }`}
                           >
                             {p.bib_number}
                           </span>
-                          <span className="text-xs sm:text-sm md:text-base lg:text-lg font-bold text-slate-100 truncate uppercase tracking-wide">
+                          <span className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 truncate uppercase tracking-tight">
                             {p.name}
                           </span>
                         </div>
@@ -613,25 +613,25 @@ export default function PlasmaDisplayPage() {
                         }}
                         className={`h-full min-h-0 flex items-center justify-between px-3 sm:px-4 rounded-xl sm:rounded-2xl border transition-colors ${
                           isDnf
-                            ? 'bg-gradient-to-r from-red-950/80 via-red-900/60 to-red-950/80 border-2 border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.3)]'
+                            ? 'bg-red-50/95 border-2 border-red-300 text-red-900 shadow-sm'
                             : position === 1
-                            ? 'bg-gradient-to-r from-yellow-500/15 via-amber-500/10 to-slate-800/80 border-yellow-500/50 shadow-sm'
+                            ? 'bg-[#FFFBEB] border-2 border-[#FFD451] text-slate-900 shadow-md'
                             : 'bg-white/95 border-white/85 text-slate-900 shadow-sm'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                           {rankBadge}
 
-                          {/* NOMOR DADA GEDE BANGET + NAMA JELAS */}
+                          {/* NOMOR DADA + NAMA JELAS (SAMA BESAR) */}
                           <div className="min-w-0 flex-1 flex items-baseline gap-2.5">
                             <span
-                              className={`font-mono font-black text-xl sm:text-2xl md:text-3xl lg:text-4xl tracking-wider leading-none shrink-0 ${
-                                isDnf ? 'text-red-300' : 'text-amber-300'
+                              className={`font-mono font-black text-base sm:text-xl md:text-2xl tracking-wider leading-none shrink-0 ${
+                                isDnf ? 'text-red-700' : 'text-[#8758CA]'
                               }`}
                             >
                               {p.bib_number}
                             </span>
-                            <span className="text-xs sm:text-sm md:text-base font-bold text-slate-200 truncate uppercase tracking-wide">
+                            <span className="text-base sm:text-xl md:text-2xl font-black text-slate-900 truncate uppercase tracking-tight">
                               {p.name}
                             </span>
                           </div>
@@ -673,7 +673,7 @@ export default function PlasmaDisplayPage() {
                 {/* STOPWATCH MASTER NEON DISPLAY (COMPACT, GLOWING, SHIFT FIT) */}
                 <div className="my-1.5 shrink-0">
                   <div className="bg-[#8758CA] border-[3px] border-white/85 rounded-2xl py-2 px-4 text-center shadow-lg relative overflow-hidden text-white">
-                    <div className="font-mono font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-amber-300 tracking-wider tabular-nums leading-none select-none drop-shadow-[0_0_20px_rgba(251,191,36,0.5)]">
+                    <div className="font-mono font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-[#FFD451] tracking-wider tabular-nums leading-none select-none drop-shadow-sm">
                       {formatTime(elapsedMs)}
                     </div>
                   </div>
@@ -698,7 +698,7 @@ export default function PlasmaDisplayPage() {
                         key={position}
                         className={`h-full min-h-0 flex items-center justify-between px-3 sm:px-4 rounded-xl sm:rounded-2xl border transition-colors ${
                           isSlotDnf
-                            ? 'bg-red-950/50 border-red-500/60 text-red-300'
+                            ? 'bg-red-50/95 border-red-300 text-red-900'
                             : isFilled
                             ? 'bg-white/95 border-emerald-400 shadow-sm text-slate-900'
                             : isNextSlot
@@ -714,17 +714,17 @@ export default function PlasmaDisplayPage() {
                                 : position === 1 && isFilled
                                 ? 'bg-yellow-400 text-slate-950 font-black'
                                 : position === 2 && isFilled
-                                ? 'bg-slate-200 text-slate-950 font-black'
+                                ? 'bg-[#FFD451] text-slate-900 font-black'
                                 : position === 3 && isFilled
                                 ? 'bg-amber-600 text-white font-black'
                                 : isFilled
-                                ? 'bg-slate-700 text-white'
+                                ? 'bg-pink-100 text-[#8758CA]'
                                 : 'bg-white/80 text-slate-500 border border-white'
                             }`}
                           >
                             {isSlotDnf ? 'DNF' : `#${position}`}
                           </span>
-                          <div className={`text-xs sm:text-sm font-bold ${isSlotDnf ? 'text-red-300' : 'text-slate-300'}`}>
+                          <div className={`text-xs sm:text-sm font-bold ${isSlotDnf ? 'text-red-700' : 'text-slate-600'}`}>
                             {isSlotDnf ? 'Tidak Finish' : `Posisi ${position}`}
                           </div>
                         </div>

@@ -338,7 +338,7 @@ export default function TimerPage() {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="w-full max-w-sm bg-white/10 backdrop-blur-xl border-2 border-white/20 rounded-3xl p-6 sm:p-8 shadow-2xl text-center"
+          className="w-full max-w-sm bg-white/95 backdrop-blur-xl border-[3px] border-white rounded-3xl p-6 sm:p-8 shadow-2xl text-center text-slate-900"
         >
           <div className="w-16 h-16 bg-gradient-to-tr from-amber-400 to-yellow-300 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg text-slate-950 font-black text-2xl">
             ⏱️
@@ -415,12 +415,12 @@ export default function TimerPage() {
             animate={{ opacity: 1, scale: 1 }}
             className="bg-white/95 border-[3px] border-white rounded-3xl p-7 text-center shadow-2xl space-y-4 text-slate-900"
           >
-            <div className="w-16 h-16 rounded-2xl bg-amber-400/10 border border-amber-400/30 text-amber-300 flex items-center justify-center mx-auto text-2xl">
+            <div className="w-16 h-16 rounded-2xl bg-pink-50 border-2 border-[#FF6F9C]/30 text-[#FF6F9C] flex items-center justify-center mx-auto text-2xl">
               <Lock className="w-8 h-8" />
             </div>
 
             <div>
-              <span className="text-xs font-mono font-black text-amber-400 uppercase tracking-widest bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/30">
+              <span className="text-xs font-mono font-black text-[#8758CA] uppercase tracking-widest bg-pink-50 px-3 py-1 rounded-full border border-pink-200">
                 {session.matchTitle || 'MATCH 1'}
               </span>
               <h2 className="font-display font-black text-xl sm:text-2xl text-white tracking-wide uppercase mt-3">
@@ -428,7 +428,7 @@ export default function TimerPage() {
               </h2>
             </div>
 
-            <div className="pt-3 border-t border-slate-800 flex items-center justify-center gap-2 text-xs text-slate-400 font-bold">
+            <div className="pt-3 border-t border-pink-100 flex items-center justify-center gap-2 text-xs text-slate-600 font-bold">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
               <span>Menunggu Wasit membuka gembok</span>
             </div>
@@ -473,7 +473,7 @@ export default function TimerPage() {
           className="px-2.5 py-1.5 bg-white/80 hover:bg-white active:scale-95 text-slate-800 rounded-xl text-xs font-bold border-2 border-white flex items-center gap-1 shadow-sm"
           title="Reset Stopwatch"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
+          <RotateCcw className="w-3.5 h-3.5 text-[#8758CA]" />
           <span>Reset</span>
         </button>
       </header>
@@ -486,7 +486,7 @@ export default function TimerPage() {
             splitFlash ? 'border-emerald-400 ring-4 ring-emerald-400/20' : 'border-slate-800'
           }`}
         >
-          <div className="text-[10px] font-mono font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center justify-center gap-1.5">
+          <div className="text-[10px] font-mono font-black uppercase tracking-widest text-white/90 mb-1 flex items-center justify-center gap-1.5">
             {isRunning && <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />}
             <span>
               {isRunning
@@ -497,11 +497,11 @@ export default function TimerPage() {
             </span>
           </div>
 
-          <div className="font-mono font-black text-6xl sm:text-7xl text-amber-300 tracking-wider tabular-nums leading-none select-none drop-shadow-[0_0_20px_rgba(251,191,36,0.4)] my-2">
+          <div className="font-mono font-black text-6xl sm:text-7xl text-[#FFD451] tracking-wider tabular-nums leading-none select-none drop-shadow-sm my-2">
             {formatTime(elapsedMs)}
           </div>
 
-          <div className="text-xs font-bold text-slate-400">
+          <div className="text-xs font-bold text-white/90">
             {session.splits.length} / {targetCount} Finish
           </div>
         </div>
@@ -540,7 +540,7 @@ export default function TimerPage() {
 
         {/* LIST SPLIT TERCATAT */}
         <div className="flex-1 bg-white/35 backdrop-blur-md border-[3px] border-white/85 rounded-2xl p-3 flex flex-col min-h-0 overflow-hidden shadow-lg">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-800 text-xs font-black uppercase tracking-wider text-slate-400 shrink-0">
+          <div className="flex items-center justify-between pb-2 border-b border-white/60 text-xs font-black uppercase tracking-wider text-slate-800 shrink-0">
             <span>SPLIT WAKTU</span>
             <div className="flex items-center gap-2">
               {(isRunning || isCompleted) && session.splits.length > 0 && (
@@ -568,10 +568,10 @@ export default function TimerPage() {
                   className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/95 border-2 border-white font-mono text-slate-900 shadow-sm"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-black flex items-center justify-center border border-amber-400/30">
+                    <span className="w-6 h-6 rounded-lg bg-[#FFD451] text-slate-900 text-xs font-black flex items-center justify-center border border-white">
                       #{s.position}
                     </span>
-                    <span className="text-xs font-bold text-slate-300">Posisi {s.position}</span>
+                    <span className="text-xs font-bold text-slate-700">Posisi {s.position}</span>
                   </div>
                   <span className="text-sm font-black text-emerald-400 tracking-wider">
                     {s.timer}
@@ -593,13 +593,13 @@ export default function TimerPage() {
               exit={{ opacity: 0, scale: 0.95 }}
               className="w-full max-w-sm bg-white/95 border-[3px] border-white rounded-3xl p-5 shadow-2xl space-y-4 text-center text-slate-900"
             >
-              <div className="w-12 h-12 bg-amber-400/10 text-amber-300 rounded-2xl flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 bg-pink-50 text-[#FF6F9C] rounded-2xl flex items-center justify-center mx-auto">
                 <RotateCcw className="w-6 h-6" />
               </div>
               <h3 className="font-display font-black text-base text-white uppercase">
                 Ulang Stopwatch Match Ini?
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-600">
                 Waktu yang berjalan dan catatan split akan direset ke 00:00.00 untuk mengulang lomba (false start).
               </p>
 

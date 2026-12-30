@@ -63,7 +63,7 @@ function WasitReorderCard({
       }}
       className={`px-2.5 py-2.5 rounded-2xl border transition-colors flex items-center justify-between gap-2 ${
         isDnf
-          ? 'bg-red-950/35 border-red-500/60'
+          ? 'bg-red-50/95 border-red-300 text-red-900'
           : position === 1
           ? 'bg-white border-[#FFD451] shadow-md text-slate-900'
           : 'bg-white/95 border-white/85 text-slate-900 shadow-sm'
@@ -82,7 +82,7 @@ function WasitReorderCard({
           className={`p-2 rounded-xl border transition-colors shrink-0 select-none ${
             isFinal
               ? 'text-slate-700 border-transparent cursor-not-allowed'
-              : 'text-amber-400 bg-slate-800/90 border-slate-700 hover:bg-slate-700 active:bg-amber-400 active:text-slate-950 cursor-grab active:cursor-grabbing'
+              : 'text-slate-900 bg-[#FFD451] border-white hover:bg-amber-300 active:bg-amber-400 cursor-grab active:cursor-grabbing shadow-sm'
           }`}
           title="Tahan & geser untuk mengubah urutan"
         >
@@ -96,7 +96,7 @@ function WasitReorderCard({
               : position === 1
               ? 'bg-yellow-400 text-slate-950'
               : position === 2
-              ? 'bg-slate-200 text-slate-950'
+              ? 'bg-[#FFD451] text-slate-900'
               : position === 3
               ? 'bg-amber-600 text-white'
               : 'bg-slate-800 text-slate-300 border border-slate-700'
@@ -110,7 +110,7 @@ function WasitReorderCard({
           <div className="flex items-baseline gap-1.5 sm:gap-2">
             <span
               className={`font-mono font-black text-xl sm:text-2xl leading-none shrink-0 ${
-                isDnf ? 'text-red-300' : 'text-amber-300'
+                isDnf ? 'text-red-700' : 'text-[#8758CA]'
               }`}
             >
               {p.bib_number}
@@ -142,7 +142,7 @@ function WasitReorderCard({
           className={`px-2.5 py-1.5 rounded-xl text-xs font-black border transition-all ${
             isDnf
               ? 'bg-red-600 text-white border-red-400'
-              : 'bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 border-slate-700'
+              : 'bg-white hover:bg-red-50 text-slate-700 hover:text-red-600 border-pink-200'
           }`}
           title={isDnf ? 'Batal DNF' : 'Tandai DNF'}
         >
@@ -861,7 +861,7 @@ export default function WasitPage() {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="w-full max-w-sm bg-white/10 backdrop-blur-xl border-2 border-white/20 rounded-3xl p-6 sm:p-8 shadow-2xl text-center"
+          className="w-full max-w-sm bg-white/95 backdrop-blur-xl border-[3px] border-white rounded-3xl p-6 sm:p-8 shadow-2xl text-center text-slate-900"
         >
           <div className="w-16 h-16 bg-gradient-to-tr from-amber-400 to-yellow-300 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg text-slate-950 font-black text-2xl">
             👑
@@ -923,7 +923,7 @@ export default function WasitPage() {
                     SERIES 2
                   </span>
                 </h1>
-                <span className="text-[10px] text-amber-400 font-bold">
+                <span className="text-[10px] text-white/90 font-bold">
                   {isSupervisor ? 'SUPERVISOR MODE' : 'PANEL JURI ARENA'}
                 </span>
               </div>
@@ -932,7 +932,7 @@ export default function WasitPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => openMoveModal(undefined, currentMatch?.id || 1)}
-                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-300 rounded-xl text-xs font-bold border border-slate-700 flex items-center gap-1.5 shadow-sm"
+                className="px-3 py-1.5 bg-white/90 hover:bg-white active:scale-95 text-[#8758CA] rounded-xl text-xs font-black border-2 border-white flex items-center gap-1.5 shadow-sm"
               >
                 <Users className="w-3.5 h-3.5" />
                 <span>Atur Peserta</span>
@@ -941,7 +941,7 @@ export default function WasitPage() {
               {isSupervisor && (
                 <button
                   onClick={() => setEmergencyModal('RESET_DB')}
-                  className="p-2 bg-slate-800 hover:bg-red-500/20 text-red-400 rounded-xl border border-slate-700"
+                  className="p-2 bg-white/90 hover:bg-red-50 text-red-600 rounded-xl border-2 border-white shadow-sm"
                   title="Reset Seluruh Database"
                 >
                   <ShieldAlert className="w-4 h-4" />
@@ -950,7 +950,7 @@ export default function WasitPage() {
 
               <button
                 onClick={() => setIsAuthenticated(false)}
-                className="p-2 bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 rounded-xl border border-slate-700"
+                className="p-2 bg-white/90 hover:bg-red-50 text-slate-700 hover:text-red-600 rounded-xl border-2 border-white shadow-sm"
                 title="Keluar"
               >
                 <LogOut className="w-4 h-4" />
@@ -962,10 +962,10 @@ export default function WasitPage() {
         {/* Content: List Match 1 - 12 */}
         <main className="flex-1 max-w-xl w-full mx-auto p-3 sm:p-4 space-y-2.5">
           <div className="flex items-center justify-between px-1 mb-2">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-400">
+            <span className="text-xs font-black uppercase tracking-wider text-white drop-shadow-sm">
               PILIH MATCH UNTUK DIKONTROL:
             </span>
-            <span className="text-xs font-bold text-amber-400">
+            <span className="text-xs font-bold text-white/90">
               {completedCount} / {matches.length} Selesai
             </span>
           </div>
@@ -977,15 +977,15 @@ export default function WasitPage() {
               const isUnlocked = isMatchCurrentSession && (session.status === 'UNLOCKED' || session.status === 'RUNNING' || session.status === 'TIMER_COMPLETED')
 
               let statusBadge = (
-                <span className="text-[11px] font-bold text-slate-400 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700 flex items-center gap-1">
-                  <Lock className="w-3 h-3 text-amber-400" />
+                <span className="text-[11px] font-bold text-slate-700 bg-white/90 px-2.5 py-1 rounded-lg border border-white flex items-center gap-1 shadow-sm">
+                  <Lock className="w-3 h-3 text-[#8758CA]" />
                   <span>Tergembok</span>
                 </span>
               )
 
               if (isFinal) {
                 statusBadge = (
-                  <span className="text-[11px] font-black text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-lg border border-amber-500/40 flex items-center gap-1">
+                  <span className="text-[11px] font-black text-slate-900 bg-[#FFD451] px-2.5 py-1 rounded-lg border border-white flex items-center gap-1 shadow-sm">
                     <span>👑</span>
                     <span>Selesai (Final)</span>
                   </span>
@@ -1020,7 +1020,7 @@ export default function WasitPage() {
                           ? 'bg-emerald-500 text-slate-950'
                           : isFinal
                           ? 'bg-amber-400 text-slate-950'
-                          : 'bg-slate-800 text-slate-300 border border-slate-700'
+                          : 'bg-pink-100 text-[#8758CA] border border-pink-200'
                       }`}
                     >
                       {m.id}
@@ -1030,7 +1030,7 @@ export default function WasitPage() {
                       <div className="font-display font-black text-sm sm:text-base text-white tracking-wide uppercase truncate">
                         {m.title}
                       </div>
-                      <div className="text-xs text-slate-400 font-bold mt-0.5">
+                      <div className="text-xs text-slate-600 font-bold mt-0.5">
                         {m.participants ? m.participants.length : 0} Peserta Terdaftar
                       </div>
                     </div>
@@ -1058,12 +1058,12 @@ export default function WasitPage() {
               >
                 <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                   <h3 className="font-display font-black text-base text-white uppercase flex items-center gap-2">
-                    <Users className="w-4 h-4 text-amber-400" />
+                    <Users className="w-4 h-4 text-[#8758CA]" />
                     <span>Pindahkan Peserta Antar Match</span>
                   </h3>
                   <button
                     onClick={() => setIsMoveModalOpen(false)}
-                    className="text-slate-400 hover:text-white text-sm"
+                    className="text-slate-500 hover:text-slate-900 text-sm"
                   >
                     ✕
                   </button>
@@ -1071,7 +1071,7 @@ export default function WasitPage() {
 
                 {/* Pilih Match Asal */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-300">Pilih Match Asal:</label>
+                  <label className="text-xs font-bold text-slate-700">Pilih Match Asal:</label>
                   <select
                     value={sourceMoveMatchId}
                     onChange={(e) => {
@@ -1096,7 +1096,7 @@ export default function WasitPage() {
 
                 {/* Pilih Anak yang Mau Dipindah */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-300">Pilih Peserta:</label>
+                  <label className="text-xs font-bold text-slate-700">Pilih Peserta:</label>
                   <select
                     value={selectedChildToMove?.participant.bib_number || ''}
                     onChange={(e) => {
@@ -1117,7 +1117,7 @@ export default function WasitPage() {
 
                 {/* Pilih Match Tujuan */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-300">Pindah ke Match Tujuan:</label>
+                  <label className="text-xs font-bold text-slate-700">Pindah ke Match Tujuan:</label>
                   <select
                     value={targetMatchId}
                     onChange={(e) => setTargetMatchId(Number(e.target.value))}
@@ -1136,7 +1136,7 @@ export default function WasitPage() {
                 </div>
 
                 {moveError && (
-                  <div className="p-2.5 bg-red-950/40 border border-red-500/40 text-red-300 rounded-xl text-xs font-bold">
+                  <div className="p-2.5 bg-red-50 border border-red-300 text-red-700 rounded-xl text-xs font-bold">
                     {moveError}
                   </div>
                 )}
@@ -1144,7 +1144,7 @@ export default function WasitPage() {
                 <div className="flex items-center justify-end gap-2 pt-2">
                   <button
                     onClick={() => setIsMoveModalOpen(false)}
-                    className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-bold"
+                    className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold"
                   >
                     Batal
                   </button>
@@ -1177,7 +1177,7 @@ export default function WasitPage() {
                   <h3 className="font-display font-black text-base text-white uppercase">
                     Reset Seluruh Database
                   </h3>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-600">
                     Aksi sensitif ini membutuhkan otorisasi Master PIN Supervisor (9999).
                   </p>
                 </div>
@@ -1219,7 +1219,7 @@ export default function WasitPage() {
                       setEmergencyPin('')
                       setEmergencyError('')
                     }}
-                    className="flex-1 py-2.5 bg-slate-800 text-slate-300 rounded-xl text-xs font-bold"
+                    className="flex-1 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold"
                   >
                     Batal
                   </button>
@@ -1282,9 +1282,9 @@ export default function WasitPage() {
         <div className="max-w-xl mx-auto flex items-center justify-between gap-2">
           <button
             onClick={() => setViewMode('MATCH_LIST')}
-            className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 rounded-xl text-xs font-bold border border-slate-700 flex items-center gap-1 shadow-sm shrink-0"
+            className="px-2.5 py-1.5 bg-white/90 hover:bg-white active:scale-95 text-slate-800 rounded-xl text-xs font-bold border-2 border-white flex items-center gap-1 shadow-sm shrink-0"
           >
-            <ChevronLeft className="w-4 h-4 text-amber-400" />
+            <ChevronLeft className="w-4 h-4 text-[#8758CA]" />
             <span>Daftar</span>
           </button>
 
@@ -1292,7 +1292,7 @@ export default function WasitPage() {
             <button
               onClick={() => currentMatchIdx > 0 && selectMatch(currentMatchIdx - 1)}
               disabled={currentMatchIdx <= 0}
-              className="p-1.5 bg-slate-800/80 hover:bg-slate-700 disabled:opacity-30 text-slate-300 rounded-lg border border-slate-700 shrink-0"
+              className="p-1.5 bg-white/90 hover:bg-white disabled:opacity-30 text-slate-800 rounded-lg border-2 border-white shrink-0 shadow-sm"
               title="Match Sebelumnya"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -1302,7 +1302,7 @@ export default function WasitPage() {
               <h1 className="font-display font-black text-xs sm:text-sm text-white tracking-wide uppercase truncate">
                 {currentMatch.title}
               </h1>
-              <span className="text-[10px] text-amber-400 font-bold block leading-tight">
+              <span className="text-[10px] text-white/90 font-bold block leading-tight">
                 {participants.length} / 10 Peserta
               </span>
             </div>
@@ -1312,7 +1312,7 @@ export default function WasitPage() {
                 currentMatchIdx < matches.length - 1 && selectMatch(currentMatchIdx + 1)
               }
               disabled={currentMatchIdx >= matches.length - 1}
-              className="p-1.5 bg-slate-800/80 hover:bg-slate-700 disabled:opacity-30 text-slate-300 rounded-lg border border-slate-700 shrink-0"
+              className="p-1.5 bg-white/90 hover:bg-white disabled:opacity-30 text-slate-800 rounded-lg border-2 border-white shrink-0 shadow-sm"
               title="Match Berikutnya"
             >
               <ChevronRight className="w-3.5 h-3.5" />
@@ -1322,7 +1322,7 @@ export default function WasitPage() {
           <button
             onClick={() => openMoveModal(participants[0])}
             disabled={participants.length === 0}
-            className="p-2 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded-xl border border-slate-700 shrink-0"
+            className="p-2 bg-white/90 hover:bg-white text-[#8758CA] rounded-xl border-2 border-white shrink-0 shadow-sm"
             title="Pindah Peserta"
           >
             <Users className="w-4 h-4" />
@@ -1363,7 +1363,7 @@ export default function WasitPage() {
                     ? 'STOPWATCH SELESAI'
                     : 'GEMBOK TERBUKA'}
                 </div>
-                <div className="text-[11px] text-slate-400">
+                <div className="text-[11px] text-slate-600">
                   {isLocked
                     ? 'Buka gembok untuk mengaktifkan Timer & Plasma'
                     : isFinal
@@ -1386,7 +1386,7 @@ export default function WasitPage() {
             {isUnlockedOrActive && (
               <button
                 onClick={handleLockMatchBack}
-                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs rounded-xl border border-slate-700 shrink-0"
+                className="px-3 py-1.5 bg-white hover:bg-pink-50 text-[#8758CA] font-bold text-xs rounded-xl border-2 border-[#8758CA]/30 shrink-0 shadow-sm"
               >
                 Kunci Balik
               </button>
@@ -1395,7 +1395,7 @@ export default function WasitPage() {
             {isFinal && (
               <button
                 onClick={() => setEmergencyModal('UNLOCK')}
-                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold text-xs rounded-xl border border-slate-700 shrink-0"
+                className="px-3 py-1.5 bg-white hover:bg-pink-50 text-[#8758CA] font-bold text-xs rounded-xl border-2 border-[#8758CA]/30 shrink-0 shadow-sm"
               >
                 Buka Ulang
               </button>
