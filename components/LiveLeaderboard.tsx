@@ -379,7 +379,7 @@ export default function LiveLeaderboard() {
         </div>
 
         {/* LOGO OLIMPIAKIDS (ACARA UTAMA) */}
-        <div className="relative flex items-center justify-center w-full max-w-[240px] sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl -mt-1">
+        <div className="relative flex items-center justify-center w-full max-w-[210px] sm:max-w-xs md:max-w-sm lg:max-w-md -mt-1">
           {!logoError ? (
             <Image
               src="/olimpiakids.png"
@@ -387,14 +387,19 @@ export default function LiveLeaderboard() {
               width={550}
               height={300}
               priority
-              className="w-full h-auto max-h-16 sm:max-h-24 md:max-h-28 lg:max-h-32 xl:max-h-36 object-contain drop-shadow-lg"
+              className="w-full h-auto max-h-12 sm:max-h-18 md:max-h-20 lg:max-h-24 object-contain drop-shadow-lg"
               onError={() => setLogoError(true)}
             />
           ) : (
-            <div className="font-display font-black text-3xl sm:text-5xl md:text-6xl text-blue-900 tracking-wider drop-shadow-md">
+            <div className="font-display font-black text-3xl sm:text-5xl text-white tracking-wider drop-shadow-md">
               OLIMPIAKIDS
             </div>
           )}
+        </div>
+
+        {/* SERIES 2 GLOSSY TAGLINE PILL */}
+        <div className="px-3.5 sm:px-5 py-0.5 sm:py-1 rounded-full bg-gradient-to-r from-[#FF6F9C] via-[#FC93EF] to-[#FF6F9C] border-2 border-white shadow-[0_3px_10px_rgba(255,111,156,0.45)] text-white font-display font-black text-[10px] sm:text-xs md:text-sm tracking-widest uppercase">
+          SERIES 2 : LITTLE CHAMPIONS - NEXT LEVEL!
         </div>
       </motion.div>
 
@@ -465,9 +470,9 @@ export default function LiveLeaderboard() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.35, ease: 'easeOut' }}
-                className="w-full bg-gradient-to-b from-blue-500 via-blue-600 to-blue-700 text-white rounded-xl sm:rounded-full py-1.5 sm:py-2.5 md:py-2.5 lg:py-3 px-2 sm:px-4 md:px-6 border-[2.5px] sm:border-[3.5px] border-white shadow-[0_3px_0_rgba(29,78,216,0.7)] text-center relative overflow-hidden flex items-center justify-center min-w-0"
+                className="w-full bg-gradient-to-r from-[#FF6F9C] via-[#FFB88E] to-[#FF6F9C] text-white rounded-xl sm:rounded-full py-1.5 sm:py-2.5 px-2 sm:px-4 md:px-6 border-2 border-[#FFD451] shadow-[0_4px_0_#FFD451] text-center relative overflow-hidden flex items-center justify-center min-w-0"
               >
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 translate-x-[-150%] animate-[shimmer_3s_infinite] pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent -skew-x-12 translate-x-[-150%] animate-[shimmer_3s_infinite] pointer-events-none" />
                 <h1 className="font-display font-black text-xs sm:text-lg md:text-xl lg:text-2xl tracking-wide uppercase leading-none drop-shadow-sm flex items-center justify-center gap-1.5 sm:gap-2 truncate">
                   <span>🍼</span>
                   <span className="truncate">
@@ -475,14 +480,14 @@ export default function LiveLeaderboard() {
                       ? activeRace.name
                       : activeRace?.name || 'LEADERBOARD BABY CRAWLING'}
                   </span>
-                  <span>⭐</span>
+                  <span>🏆</span>
                 </h1>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
-        {/* 1/4 BAGIAN: BAR REMAINING (UKURAN FONT IDENTIK & BOLD) */}
+        {/* 1/4 BAGIAN: BAR REMAINING (SERIES 2 PURPLE) */}
         <div className="col-span-1 min-w-0">
           <motion.div
             animate={
@@ -490,15 +495,15 @@ export default function LiveLeaderboard() {
                 ? {
                     scale: [1, 1.05, 0.97, 1.02, 1],
                     boxShadow: [
-                      '0 3px 0 rgba(29,78,216,0.7)',
-                      '0 0 20px rgba(250,204,21,0.9), 0 3px 0 rgba(29,78,216,0.7)',
-                      '0 3px 0 rgba(29,78,216,0.7)',
+                      '0 4px 0 #6B3FA8',
+                      '0 0 20px rgba(255,212,81,0.9), 0 4px 0 #6B3FA8',
+                      '0 4px 0 #6B3FA8',
                     ],
                   }
                 : { scale: 1 }
             }
             transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="w-full bg-gradient-to-b from-blue-500 via-blue-600 to-blue-700 text-white rounded-xl sm:rounded-full py-1.5 sm:py-2.5 md:py-2.5 lg:py-3 px-1 sm:px-3 md:px-4 border-[2.5px] sm:border-[3.5px] border-white shadow-[0_3px_0_rgba(29,78,216,0.7)] text-center relative overflow-hidden flex items-center justify-center min-w-0 select-none"
+            className="w-full bg-gradient-to-b from-[#BC86FE] to-[#8758CA] text-white rounded-xl sm:rounded-full py-1.5 sm:py-2.5 px-1 sm:px-3 md:px-4 border-2 border-white shadow-[0_4px_0_#6B3FA8] text-center relative overflow-hidden flex items-center justify-center min-w-0 select-none"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 translate-x-[-150%] animate-[shimmer_3s_infinite] pointer-events-none" />
             <div className="font-display font-black text-xs sm:text-lg md:text-xl lg:text-2xl tracking-wide uppercase leading-none drop-shadow-sm flex items-center justify-center gap-1 sm:gap-2 truncate">
@@ -519,7 +524,7 @@ export default function LiveLeaderboard() {
                     animate={{ y: 0, opacity: 1, scale: 1 }}
                     exit={{ y: 16, opacity: 0, scale: 0.6 }}
                     transition={{ type: 'spring', stiffness: 500, damping: 26 }}
-                    className="text-yellow-300 font-black inline-block drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]"
+                    className="text-[#FFD451] font-black inline-block drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]"
                   >
                     {remainingCount}
                   </motion.span>
@@ -530,11 +535,11 @@ export default function LiveLeaderboard() {
         </div>
       </div>
 
-      {/* 3. RANKING CARD (CONTAINER UTAMA LEADERBOARD) - TAMPILKAN 10 BESAR SECARA PRESISI */}
-      <div className="w-full bg-white/95 backdrop-blur-md rounded-xl sm:rounded-3xl border-[2.5px] sm:border-[3.5px] border-white shadow-xl sm:shadow-2xl p-1.5 sm:p-2.5 md:p-3 lg:p-3.5 overflow-hidden flex flex-col flex-1 min-h-0">
+      {/* 3. RANKING CARD (SERIES 2 TRANSLUCENT PINK GLASS) */}
+      <div className="w-full bg-white/30 backdrop-blur-md rounded-xl sm:rounded-3xl border-[3px] border-white/85 shadow-2xl p-1.5 sm:p-2.5 md:p-3 lg:p-3.5 overflow-hidden flex flex-col flex-1 min-h-0">
         {/* HEADER ROW TABEL (10% 20% 48% 22%) */}
         <div
-          className="grid items-center bg-gradient-to-b from-blue-500 to-blue-600 text-white font-display font-black text-[10px] sm:text-xs md:text-sm lg:text-base uppercase tracking-wide rounded-lg sm:rounded-xl min-h-[30px] sm:min-h-[36px] md:min-h-[40px] px-2 sm:px-4 md:px-5 py-1 sm:py-1.5 mb-1 sm:mb-1.5 shadow-sm select-none shrink-0"
+          className="grid items-center bg-gradient-to-r from-[#FF6F9C] to-[#FFB88E] text-white font-display font-black text-[10px] sm:text-xs md:text-sm lg:text-base uppercase tracking-wide rounded-lg sm:rounded-xl min-h-[30px] sm:min-h-[36px] md:min-h-[40px] px-2 sm:px-4 md:px-5 py-1 sm:py-1.5 mb-1 sm:mb-1.5 border-b-4 border-[#FFD451] shadow-sm select-none shrink-0"
           style={{
             gridTemplateColumns: '10% 20% 48% 22%',
           }}

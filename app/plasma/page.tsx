@@ -323,7 +323,7 @@ export default function PlasmaDisplayPage() {
   const isArenaTimerDone = matchStatus === 'TIMER_COMPLETED'
 
   return (
-    <div className="h-screen w-screen bg-[#070b14] text-slate-100 flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950 font-sans overflow-hidden select-none">
+    <div className="h-screen w-screen bg-[#0B0A16] text-slate-100 flex flex-col justify-between selection:bg-[#FFD451] selection:text-slate-950 font-sans overflow-hidden select-none">
       {/* =========================================================================
           TOP BROADCAST BAR (CLEAN, JUDUL MATCH GEDE, BEBAS SAMPAH)
       ========================================================================= */}
@@ -340,6 +340,9 @@ export default function PlasmaDisplayPage() {
               </span>
               <span className="text-xs sm:text-sm md:text-base bg-amber-400/20 text-amber-300 font-black px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-lg border border-amber-400/40 shadow-inner shrink-0">
                 Match {displayedMatchId} / {matches.length}
+              </span>
+              <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#FF6F9C] to-[#FC93EF] text-white text-[10px] font-black tracking-widest uppercase border border-white/60 shrink-0">
+                SERIES 2
               </span>
             </div>
           </div>

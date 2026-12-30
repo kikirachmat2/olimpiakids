@@ -115,6 +115,45 @@ export default function CloudsBackground() {
           {star.text}
         </motion.div>
       ))}
+
+      {/* 4. SERIES 2 CHECKERED RACING FLAG CORNER ACCENTS */}
+      <svg
+        viewBox="0 0 180 90"
+        className="absolute bottom-0 left-0 w-36 sm:w-52 md:w-64 opacity-85 drop-shadow-md"
+        aria-hidden="true"
+      >
+        <g transform="skewX(-18)">
+          <rect x="0" y="54" width="22" height="18" fill="#FFD451" />
+          <rect x="22" y="54" width="22" height="18" fill="#1E1B2E" />
+          <rect x="44" y="54" width="22" height="18" fill="#FFD451" />
+          <rect x="66" y="54" width="22" height="18" fill="#1E1B2E" />
+          <rect x="88" y="54" width="22" height="18" fill="#FFD451" />
+          <rect x="0" y="72" width="22" height="18" fill="#1E1B2E" />
+          <rect x="22" y="72" width="22" height="18" fill="#FFD451" />
+          <rect x="44" y="72" width="22" height="18" fill="#1E1B2E" />
+          <rect x="66" y="72" width="22" height="18" fill="#FFD451" />
+          <rect x="88" y="72" width="22" height="18" fill="#1E1B2E" />
+        </g>
+      </svg>
+
+      <svg
+        viewBox="0 0 180 90"
+        className="absolute bottom-0 right-0 w-36 sm:w-52 md:w-64 opacity-85 drop-shadow-md"
+        aria-hidden="true"
+      >
+        <g transform="skewX(18)">
+          <rect x="70" y="54" width="22" height="18" fill="#FFFFFF" />
+          <rect x="92" y="54" width="22" height="18" fill="#1E1B2E" />
+          <rect x="114" y="54" width="22" height="18" fill="#FFFFFF" />
+          <rect x="136" y="54" width="22" height="18" fill="#1E1B2E" />
+          <rect x="158" y="54" width="22" height="18" fill="#FFFFFF" />
+          <rect x="70" y="72" width="22" height="18" fill="#1E1B2E" />
+          <rect x="92" y="72" width="22" height="18" fill="#FFFFFF" />
+          <rect x="114" y="72" width="22" height="18" fill="#1E1B2E" />
+          <rect x="136" y="72" width="22" height="18" fill="#FFFFFF" />
+          <rect x="158" y="72" width="22" height="18" fill="#1E1B2E" />
+        </g>
+      </svg>
     </div>
   )
 }

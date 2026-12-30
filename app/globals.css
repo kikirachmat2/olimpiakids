@@ -1,8 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --background: #35bdec;
+  --background: #FF6F9C;
   --foreground: #0f172a;
+  --s2-pink: #FF6F9C;
+  --s2-peach: #FFB88E;
+  --s2-yellow-soft: #FFD684;
+  --s2-yellow: #FFD451;
+  --s2-orange: #FFA229;
+  --s2-orange-text: #EF650C;
+  --s2-purple: #BC86FE;
+  --s2-pink-label: #FC93EF;
+  --s2-purple-dark: #8758CA;
+  --s2-mint: #8FE5DC;
+  --s2-mint-soft: #E3F8F5;
 }
 
 @theme inline {
@@ -19,10 +30,10 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Custom scrollbar untuk daftar leaderboard di TV Plasma / Desktop */
+/* Custom scrollbar untuk daftar leaderboard di TV Plasma / Desktop (Series 2) */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(59, 130, 246, 0.6) rgba(224, 242, 254, 0.4);
+  scrollbar-color: rgba(255, 111, 156, 0.85) rgba(227, 248, 245, 0.5);
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -30,19 +41,19 @@ body {
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(224, 242, 254, 0.4);
+  background: rgba(227, 248, 245, 0.5);
   border-radius: 9999px;
   margin: 4px 0;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(59, 130, 246, 0.6);
+  background: #FF6F9C;
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.9);
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(29, 78, 216, 0.85);
+  background: #EF650C;
 }
 
 @keyframes shimmer {

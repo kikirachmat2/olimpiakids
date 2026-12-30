@@ -910,15 +910,18 @@ export default function WasitPage() {
 
   if (viewMode === 'MATCH_LIST') {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950 font-sans">
+      <div className="min-h-screen bg-[#0B0A16] text-slate-100 flex flex-col justify-between selection:bg-[#FFD451] selection:text-slate-950 font-sans">
         {/* Top Navbar */}
         <header className="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3">
           <div className="max-w-xl mx-auto flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <span className="text-2xl">👑</span>
               <div>
-                <h1 className="font-display font-black text-base sm:text-lg text-white uppercase tracking-wider leading-none">
-                  WASIT MASTER
+                <h1 className="font-display font-black text-base sm:text-lg text-white uppercase tracking-wider leading-none flex items-center gap-2">
+                  <span>WASIT MASTER</span>
+                  <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-[#FF6F9C] to-[#FC93EF] text-white text-[9px] font-black tracking-widest">
+                    SERIES 2
+                  </span>
                 </h1>
                 <span className="text-[10px] text-amber-400 font-bold">
                   {isSupervisor ? 'SUPERVISOR MODE' : 'PANEL JURI ARENA'}

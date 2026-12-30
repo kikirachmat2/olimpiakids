@@ -387,13 +387,16 @@ export default function TimerPage() {
 
   if (isMatchLocked || isMatchFinal) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950 font-sans p-4">
+      <div className="min-h-screen bg-[#0B0A16] text-slate-100 flex flex-col justify-between selection:bg-[#FFD451] selection:text-slate-950 font-sans p-4">
         {/* Header Minimal */}
         <header className="max-w-md w-full mx-auto flex items-center justify-between pb-3 border-b border-slate-800">
           <div className="flex items-center gap-2.5">
             <span className="text-2xl">⏱️</span>
-            <h1 className="font-display font-black text-base text-white uppercase tracking-wider">
-              MEJA TIMER
+            <h1 className="font-display font-black text-base text-white uppercase tracking-wider flex items-center gap-2">
+              <span>MEJA TIMER</span>
+              <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-[#FF6F9C] to-[#FC93EF] text-white text-[9px] font-black tracking-widest">
+                SERIES 2
+              </span>
             </h1>
           </div>
           <button
@@ -450,7 +453,7 @@ export default function TimerPage() {
   const targetCount = activeFinishersTarget > 0 ? activeFinishersTarget : Math.max(1, participantsList.length)
 
   return (
-    <div className="h-[100dvh] overflow-hidden bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950 font-sans p-3 sm:p-4">
+    <div className="h-[100dvh] overflow-hidden bg-[#0B0A16] text-slate-100 flex flex-col justify-between selection:bg-[#FFD451] selection:text-slate-950 font-sans p-3 sm:p-4">
       {/* Top Header */}
       <header className="max-w-md w-full mx-auto flex items-center justify-between pb-3 border-b border-slate-800 shrink-0">
         <div className="flex items-center gap-2.5">

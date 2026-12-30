@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function HomePage() {
   return (
-    <main className="relative min-h-screen lg:h-screen lg:max-h-screen bg-gradient-to-b from-sky-400 via-sky-300 to-sky-200 text-slate-800 overflow-x-hidden lg:overflow-hidden selection:bg-amber-400 selection:text-slate-900 flex flex-col justify-start lg:justify-center py-2 sm:py-3 lg:py-2">
+    <main className="relative min-h-screen lg:h-screen lg:max-h-screen bg-gradient-to-b from-[#FF6F9C] via-[#FFB88E] to-[#FFD684] text-slate-800 overflow-x-hidden lg:overflow-hidden selection:bg-[#FFD451] selection:text-slate-900 flex flex-col justify-start lg:justify-center py-2 sm:py-3 lg:py-2">
       {/* Keyboard Shortcut: Tekan 'F' untuk toggle Fullscreen */}
       <FullscreenHandler />
 
