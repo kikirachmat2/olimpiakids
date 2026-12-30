@@ -23,7 +23,7 @@ export interface PlasmaState {
   version: number
 }
 
-let plasmaState: PlasmaState = {
+const plasmaState: PlasmaState = {
   currentMatchIdx: 0,
   currentMatchId: DEFAULT_MATCHES[0]?.id || 1,
   session: INITIAL_MATCH_SESSION,
@@ -84,8 +84,8 @@ export async function POST(request: Request) {
       plasmaState.currentMatchId = body.session.matchId || plasmaState.currentMatchId
       plasmaState.currentMatchIdx = Math.max(0, plasmaState.currentMatchId - 1)
 
-      // Simpan ke Supabase race_events (id: 999) secara background
-      saveActiveSession(plasmaState.session).catch(() => {})
+      // Simpan ke Supabase race_events (id: 999) sebelum response selesai agar serverless tidak freeze
+      await saveActiveSession(plasmaState.session).catch(() => {})
     }
 
     // 2. Legacy wasit/timer update fallback

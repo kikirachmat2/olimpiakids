@@ -7,28 +7,17 @@ import {
   Unlock,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
-  ChevronDown,
-  AlertTriangle,
-  CheckCircle2,
   RefreshCw,
   MoveRight,
   ShieldAlert,
-  Settings,
   GripVertical,
   LogOut,
   Users,
-  Clock,
-  Send,
-  Edit3,
 } from 'lucide-react'
 import { DEFAULT_MATCHES, WasitMatch, WasitParticipant } from '@/lib/wasitDefaults'
 import {
-  getSyncChannel,
+  subscribeSessionSync,
   broadcastSessionEvent,
-  broadcastWasitEvent,
-  CLIENT_ID,
-  RealtimeSessionPayload,
 } from '@/lib/realtimeSync'
 import {
   ActiveMatchSession,
@@ -36,6 +25,10 @@ import {
   getActiveSession,
   saveActiveSession,
 } from '@/lib/sessionStore'
+
+function stampNow(ref: React.MutableRefObject<number>) {
+  ref.current = Date.now()
+}
 
 interface WasitReorderCardProps {
   participant: WasitParticipant
@@ -134,11 +127,12 @@ function WasitReorderCard({
         {!isDnf && (
           <input
             type="text"
+            inputMode="decimal"
             value={currentTimerVal}
             onChange={(e) => onManualTimeChange(p.bib_number, e.target.value)}
             disabled={isFinal}
             placeholder="00:00.00"
-            className="w-20 sm:w-24 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-1.5 py-1.5 text-center font-mono font-black text-xs sm:text-sm text-amber-300 tracking-wider focus:outline-none"
+            className="w-20 sm:w-24 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-1.5 py-1.5 text-center font-mono font-black text-xs sm:text-sm text-amber-300 tracking-wider focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
           />
         )}
 
@@ -224,6 +218,7 @@ export default function WasitPage() {
   }, [])
 
   const reorderDebounceRef = useRef<NodeJS.Timeout | null>(null)
+  const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const hasInitializedSessionRef = useRef(false)
   const lastLocalActionAtRef = useRef<number>(0)
 
@@ -271,10 +266,7 @@ export default function WasitPage() {
   // REALTIME WEBSOCKET SUBSCRIPTION + BACKGROUND POLLING
   // =========================================================================
   useEffect(() => {
-    const channel = getSyncChannel()
-
-    const handleSessionSync = ({ payload }: { payload: RealtimeSessionPayload }) => {
-      if (!payload || payload.senderId === CLIENT_ID) return
+    const unsubscribe = subscribeSessionSync((payload) => {
       if (payload.session) {
         setSession((prev) => ({
           ...prev,
@@ -291,9 +283,7 @@ export default function WasitPage() {
           setMatchStatuses((prev) => ({ ...prev, ...payload.session.matchStatuses }))
         }
       }
-    }
-
-    channel.on('broadcast', { event: 'session-sync' }, handleSessionSync)
+    })
 
     // Backup polling tiap 1.5 detik saat match sedang UNLOCKED / RUNNING agar split dari Timer anti-lewat
     const interval = setInterval(async () => {
@@ -319,7 +309,11 @@ export default function WasitPage() {
       } catch {}
     }, 1500)
 
-    return () => clearInterval(interval)
+    return () => {
+      unsubscribe()
+      clearInterval(interval)
+      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current)
+    }
   }, [currentMatch?.id])
 
   // =========================================================================
@@ -361,7 +355,7 @@ export default function WasitPage() {
       return
     }
 
-    lastLocalActionAtRef.current = Date.now()
+    stampNow(lastLocalActionAtRef)
     setCurrentMatchIdx(idx)
     setManualTimes({})
 
@@ -380,7 +374,7 @@ export default function WasitPage() {
   // BUKA GEMBOK MATCH (WASIT ADALAH MASTER)
   // =========================================================================
   const handleUnlockMatch = async () => {
-    lastLocalActionAtRef.current = Date.now()
+    stampNow(lastLocalActionAtRef)
     const nextStatuses = { ...matchStatuses, [currentMatch.id]: 'UNLOCKED' as const }
     const resetParticipants: WasitParticipant[] = (
       participants.length > 0 ? participants : currentMatch.participants || []
@@ -413,7 +407,7 @@ export default function WasitPage() {
   }
 
   const handleLockMatchBack = async () => {
-    lastLocalActionAtRef.current = Date.now()
+    stampNow(lastLocalActionAtRef)
     const nextStatuses = { ...matchStatuses, [currentMatch.id]: 'LOCKED' as const }
     const updated: ActiveMatchSession = {
       ...session,
@@ -434,7 +428,7 @@ export default function WasitPage() {
   // REORDER PARTICIPANTS (URUTAN WASIT - DEBOUNCED SYNC)
   // =========================================================================
   const handleReorder = (newOrder: WasitParticipant[]) => {
-    lastLocalActionAtRef.current = Date.now()
+    stampNow(lastLocalActionAtRef)
     // Pastikan yang DNF tetap berada di urutan paling bawah
     const nonDnf = newOrder.filter((p) => p.status !== 'dnf')
     const dnfOnly = newOrder.filter((p) => p.status === 'dnf')
@@ -462,7 +456,7 @@ export default function WasitPage() {
   // TOGGLE DNF (MOGOK) - OTOMATIS HENTIKAN STOPWATCH JIKA SISA ANAK HABIS
   // =========================================================================
   const handleToggleDnf = (bib: string) => {
-    lastLocalActionAtRef.current = Date.now()
+    stampNow(lastLocalActionAtRef)
     const cloned = [...participants]
     const idx = cloned.findIndex((p) => p.bib_number === bib)
     if (idx === -1) return
@@ -535,7 +529,7 @@ export default function WasitPage() {
   const handleFinalLock = async () => {
     if (participants.length === 0) return
     setIsSubmitting(true)
-    lastLocalActionAtRef.current = Date.now()
+    stampNow(lastLocalActionAtRef)
 
     const lockedMatchId = currentMatch.id
     const lockedMatchTitle = currentMatch.title
@@ -645,6 +639,7 @@ export default function WasitPage() {
   // EMERGENCY OVERRIDE & RESET
   // =========================================================================
   const executeEmergencyAction = async () => {
+    if (isSubmitting) return
     if (emergencyPin !== '9999') {
       setEmergencyError('PIN Supervisor salah! Butuh PIN 9999.')
       return
@@ -655,81 +650,117 @@ export default function WasitPage() {
       return
     }
 
-    if (emergencyModal === 'UNLOCK') {
-      const nextStatuses = { ...matchStatuses, [currentMatch.id]: 'UNLOCKED' as const }
-      const unlockedSession: ActiveMatchSession = {
-        ...session,
-        matchId: currentMatch.id,
-        matchTitle: currentMatch.title,
-        status: 'UNLOCKED',
-        participants,
-        matchStatuses: nextStatuses,
-        updatedAt: new Date().toISOString(),
-      }
-      setSession(unlockedSession)
-      setMatchStatuses(nextStatuses)
-      await saveActiveSession(unlockedSession)
-      broadcastSessionEvent({ action: 'UNLOCK_MATCH', session: unlockedSession })
-      showToast('success', `Gembok ${currentMatch.title} dibuka ulang.`)
-    } else if (emergencyModal === 'RESET_MATCH') {
-      await fetch('/api/wasit/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          matchId: currentMatch.id,
-          action: 'RESET_MATCH',
-          results: currentMatch.participants,
-          refereePin: '9999',
-        }),
-      })
-      const nextStatuses = { ...matchStatuses, [currentMatch.id]: 'LOCKED' as const }
-      const resetSession: ActiveMatchSession = {
-        ...INITIAL_MATCH_SESSION,
-        matchId: currentMatch.id,
-        matchTitle: currentMatch.title,
-        status: 'LOCKED',
-        participants: currentMatch.participants || [],
-        matchStatuses: nextStatuses,
-      }
-      setSession(resetSession)
-      setParticipants(currentMatch.participants || [])
-      setManualTimes({})
-      setMatchStatuses(nextStatuses)
-      await saveActiveSession(resetSession)
-      broadcastSessionEvent({ action: 'SESSION_SYNC', session: resetSession })
-      showToast('success', `Match ${currentMatch.id} berhasil direset.`)
-    } else if (emergencyModal === 'RESET_DB') {
-      await fetch('/api/wasit/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'RESET_DATABASE',
-          refereePin: '9999',
-        }),
-      }).catch(() => {})
-      const cleanSession: ActiveMatchSession = {
-        ...INITIAL_MATCH_SESSION,
-        matchId: 1,
-        matchTitle: matches[0]?.title || 'MATCH 1 (051 B - 057 B)',
-        status: 'LOCKED',
-        participants: matches[0]?.participants || [],
-        matchStatuses: {},
-        updatedAt: new Date().toISOString(),
-      }
-      setCurrentMatchIdx(0)
-      setParticipants(matches[0]?.participants || [])
-      setManualTimes({})
-      setMatchStatuses({})
-      setSession(cleanSession)
-      await saveActiveSession(cleanSession)
-      broadcastSessionEvent({ action: 'SESSION_SYNC', session: cleanSession })
-      showToast('success', 'Seluruh database berhasil direset bersih!')
-    }
+    setIsSubmitting(true)
+    stampNow(lastLocalActionAtRef)
 
-    setEmergencyModal(null)
-    setEmergencyPin('')
-    setResetConfirmText('')
-    setEmergencyError('')
+    try {
+      if (emergencyModal === 'UNLOCK') {
+        const nextStatuses = { ...matchStatuses, [currentMatch.id]: 'UNLOCKED' as const }
+        const restoredManual: Record<string, string> = {}
+        if (session.matchId === currentMatch.id && session.results) {
+          session.results.forEach((r) => {
+            if (r.status !== 'dnf' && r.timer && r.timer !== '--.--.--' && r.timer !== 'DNF') {
+              restoredManual[r.bib_number] = r.timer
+            }
+          })
+        }
+        const unlockedSession: ActiveMatchSession = {
+          ...session,
+          matchId: currentMatch.id,
+          matchTitle: currentMatch.title,
+          status: 'UNLOCKED',
+          participants,
+          matchStatuses: nextStatuses,
+          updatedAt: new Date().toISOString(),
+        }
+        setManualTimes((prev) => ({ ...restoredManual, ...prev }))
+        setSession(unlockedSession)
+        setMatchStatuses(nextStatuses)
+        broadcastSessionEvent({ action: 'UNLOCK_MATCH', session: unlockedSession })
+        await saveActiveSession(unlockedSession)
+        showToast('success', `Gembok ${currentMatch.title} dibuka ulang.`)
+      } else if (emergencyModal === 'RESET_MATCH') {
+        await fetch('/api/wasit/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            matchId: currentMatch.id,
+            action: 'RESET_MATCH',
+            results: currentMatch.participants,
+            refereePin: '9999',
+          }),
+        })
+        const cleanParticipants: WasitParticipant[] = (currentMatch.participants || []).map((p, idx) => ({
+          ...p,
+          position: idx + 1,
+          status: 'registered',
+          urutan: null,
+        }))
+        const nextStatuses = { ...matchStatuses, [currentMatch.id]: 'LOCKED' as const }
+        const resetSession: ActiveMatchSession = {
+          ...INITIAL_MATCH_SESSION,
+          matchId: currentMatch.id,
+          matchTitle: currentMatch.title,
+          status: 'LOCKED',
+          participants: cleanParticipants,
+          matchStatuses: nextStatuses,
+        }
+        setSession(resetSession)
+        setParticipants(cleanParticipants)
+        setMatches((prev) =>
+          prev.map((m) => (m.id === currentMatch.id ? { ...m, participants: cleanParticipants } : m))
+        )
+        setManualTimes({})
+        setMatchStatuses(nextStatuses)
+        broadcastSessionEvent({ action: 'LOCK_MATCH', session: resetSession })
+        await saveActiveSession(resetSession)
+        showToast('success', `Match ${currentMatch.id} berhasil direset.`)
+      } else if (emergencyModal === 'RESET_DB') {
+        await fetch('/api/wasit/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'RESET_DATABASE',
+            refereePin: '9999',
+          }),
+        }).catch(() => {})
+        const cleanMatches = matches.map((m) => ({
+          ...m,
+          participants: (m.participants || []).map((p, idx) => ({
+            ...p,
+            position: idx + 1,
+            status: 'registered' as const,
+            urutan: null,
+          })),
+        }))
+        const cleanSession: ActiveMatchSession = {
+          ...INITIAL_MATCH_SESSION,
+          matchId: 1,
+          matchTitle: cleanMatches[0]?.title || 'MATCH 1 (051 B - 057 B)',
+          status: 'LOCKED',
+          participants: cleanMatches[0]?.participants || [],
+          matchStatuses: {},
+          updatedAt: new Date().toISOString(),
+        }
+        setMatches(cleanMatches)
+        setCurrentMatchIdx(0)
+        setParticipants(cleanMatches[0]?.participants || [])
+        setManualTimes({})
+        setMatchStatuses({})
+        setSession(cleanSession)
+        broadcastSessionEvent({ action: 'SESSION_SYNC', session: cleanSession })
+        await saveActiveSession(cleanSession)
+        loadMatchesFromApi()
+        showToast('success', 'Seluruh database berhasil direset bersih!')
+      }
+
+      setEmergencyModal(null)
+      setEmergencyPin('')
+      setResetConfirmText('')
+      setEmergencyError('')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   // =========================================================================
@@ -741,9 +772,12 @@ export default function WasitPage() {
     const srcId = fromMatchId || currentMatch?.id || 1
     const srcMatch = matches.find((m) => m.id === srcId) || currentMatch || matches[0]
     const firstChild = p || srcMatch?.participants?.[0] || null
+    const firstAvailableTarget =
+      matches.find((m) => m.id !== srcId && (m.participants?.length || 0) < 10)?.id ??
+      (srcId === 12 ? 1 : srcId + 1)
     setSourceMoveMatchId(srcId)
     setSelectedChildToMove(firstChild ? { matchId: srcId, participant: firstChild } : null)
-    setTargetMatchId(srcId === 12 ? 1 : srcId + 1)
+    setTargetMatchId(firstAvailableTarget)
     setMoveError('')
     setIsMoveModalOpen(true)
   }
@@ -759,6 +793,8 @@ export default function WasitPage() {
       setMoveError(`❌ Match ${targetMatchId} sudah penuh (${targetMatch.participants.length}/10 anak)! Maksimal 10 peserta per match.`)
       return
     }
+
+    stampNow(lastLocalActionAtRef)
 
     // Pindahkan
     const updatedMatches = matches.map((m) => {
@@ -783,6 +819,21 @@ export default function WasitPage() {
     const activeM = updatedMatches.find((m) => m.id === currentMatch.id)
     if (activeM) setParticipants(activeM.participants)
 
+    // Sinkronkan session aktif jika match asal atau tujuan sedang aktif
+    if (session.matchId === selectedChildToMove.matchId || session.matchId === targetMatchId) {
+      const affectedMatch = updatedMatches.find((m) => m.id === session.matchId)
+      if (affectedMatch) {
+        const updatedSession: ActiveMatchSession = {
+          ...session,
+          participants: affectedMatch.participants,
+          updatedAt: new Date().toISOString(),
+        }
+        setSession(updatedSession)
+        broadcastSessionEvent({ action: 'REORDER_WASIT', session: updatedSession })
+        saveActiveSession(updatedSession).catch(() => {})
+      }
+    }
+
     // Simpan ke Supabase race_events 998 via API
     await fetch('/api/wasit/matches', {
       method: 'POST',
@@ -796,8 +847,9 @@ export default function WasitPage() {
   }
 
   const showToast = (type: 'success' | 'error', text: string) => {
+    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current)
     setToastMessage({ type, text })
-    setTimeout(() => setToastMessage(null), 4000)
+    toastTimeoutRef.current = setTimeout(() => setToastMessage(null), 4000)
   }
 
   // =========================================================================
@@ -852,6 +904,10 @@ export default function WasitPage() {
   // =========================================================================
   // VIEW 1: MATCH LIST VIEW (LIST MATCH 1 - 12 MEMANJANG KE BAWAH)
   // =========================================================================
+  const completedCount = matches.filter(
+    (m) => matchStatuses[m.id] === 'FINAL' || (session.matchId === m.id && session.status === 'LOCKED_FINAL')
+  ).length
+
   if (viewMode === 'MATCH_LIST') {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950 font-sans">
@@ -906,7 +962,9 @@ export default function WasitPage() {
             <span className="text-xs font-black uppercase tracking-wider text-slate-400">
               PILIH MATCH UNTUK DIKONTROL:
             </span>
-            <span className="text-xs font-bold text-amber-400">12 Match Tersedia</span>
+            <span className="text-xs font-bold text-amber-400">
+              {completedCount} / {matches.length} Selesai
+            </span>
           </div>
 
           <div className="space-y-2.5">
@@ -1209,9 +1267,13 @@ export default function WasitPage() {
   const isFinal = statusUpper === 'LOCKED_FINAL'
   const isUnlockedOrActive =
     statusUpper === 'UNLOCKED' || statusUpper === 'RUNNING' || statusUpper === 'TIMER_COMPLETED'
+  const hasAnyResult =
+    (isCurrentSessionMatch && (session.splits?.length || 0) > 0) ||
+    Object.values(manualTimes).some((v) => v.trim() !== '') ||
+    (participants.length > 0 && participants.every((p) => p.status === 'dnf'))
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950 font-sans pb-16">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950 font-sans pb-24">
       {/* Top Header */}
       <header className="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 py-2.5">
         <div className="max-w-xl mx-auto flex items-center justify-between gap-2">
@@ -1385,7 +1447,7 @@ export default function WasitPage() {
       </main>
 
       {/* STICKY BOTTOM ACTION BAR */}
-      <footer className="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 p-3 shadow-2xl">
+      <footer className="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl">
         <div className="max-w-xl mx-auto flex items-center gap-2.5">
           {isFinal ? (
             currentMatchIdx < matches.length - 1 ? (
@@ -1409,7 +1471,7 @@ export default function WasitPage() {
           ) : (
             <button
               onClick={handleFinalLock}
-              disabled={isSubmitting || isLocked}
+              disabled={isSubmitting || isLocked || !hasAnyResult}
               className="flex-1 py-3 px-4 bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 disabled:opacity-40 text-slate-950 font-display font-black text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95"
             >
               {isSubmitting ? (
@@ -1417,7 +1479,9 @@ export default function WasitPage() {
               ) : (
                 <Lock className="w-4 h-4 text-slate-950" />
               )}
-              <span>KUNCI & KIRIM HASIL KE LEADERBOARD</span>
+              <span>
+                {hasAnyResult ? 'KUNCI & KIRIM HASIL KE LEADERBOARD' : 'MENUNGGU HASIL TIMER'}
+              </span>
             </button>
           )}
 
@@ -1550,7 +1614,7 @@ export default function WasitPage() {
               {emergencyModal === 'RESET_DB' && (
                 <div>
                   <label className="text-[11px] font-bold text-red-400 mb-1 block">
-                    Ketik "RESET" untuk konfirmasi:
+                    Ketik &quot;RESET&quot; untuk konfirmasi:
                   </label>
                   <input
                     type="text"

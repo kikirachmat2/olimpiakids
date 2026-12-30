@@ -4,22 +4,15 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Lock,
-  Unlock,
-  AlertTriangle,
   CheckCircle2,
-  RefreshCw,
   Play,
   RotateCcw,
   Zap,
-  Clock,
-  ShieldAlert,
   LogOut,
 } from 'lucide-react'
 import {
-  getSyncChannel,
+  subscribeSessionSync,
   broadcastSessionEvent,
-  CLIENT_ID,
-  RealtimeSessionPayload,
 } from '@/lib/realtimeSync'
 import {
   ActiveMatchSession,
@@ -27,16 +20,10 @@ import {
   getActiveSession,
   saveActiveSession,
 } from '@/lib/sessionStore'
+import { formatStopwatchMMSSCC as formatTime } from '@/lib/timeUtils'
 
-function formatTime(ms: number): string {
-  if (ms < 0) ms = 0
-  const totalSeconds = Math.floor(ms / 1000)
-  const minutes = Math.floor(totalSeconds / 60)
-  const seconds = totalSeconds % 60
-  const centiseconds = Math.floor((ms % 1000) / 10)
-
-  const pad = (n: number) => (n < 10 ? '0' + n : String(n))
-  return `${pad(minutes)}:${pad(seconds)}.${pad(centiseconds)}`
+function stampNow(ref: React.MutableRefObject<number>) {
+  ref.current = Date.now()
 }
 
 export default function TimerPage() {
@@ -50,8 +37,11 @@ export default function TimerPage() {
 
   // 3. STOPWATCH RUNTIME
   const [elapsedMs, setElapsedMs] = useState(0)
+  const [splitFlash, setSplitFlash] = useState(false)
   const startTimeRef = useRef<number | null>(null)
   const animFrameRef = useRef<number | null>(null)
+  const lastLocalActionAtRef = useRef<number>(0)
+  const lastSplitAtRef = useRef<number>(0)
 
   // 4. CONFIRMATION RESET MODAL
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false)
@@ -115,10 +105,7 @@ export default function TimerPage() {
   // REALTIME WEBSOCKET SUBSCRIPTION + BACKGROUND HEARTBEAT
   // =========================================================================
   useEffect(() => {
-    const channel = getSyncChannel()
-
-    const handleSessionSync = ({ payload }: { payload: RealtimeSessionPayload }) => {
-      if (!payload || payload.senderId === CLIENT_ID) return
+    const unsubscribe = subscribeSessionSync((payload) => {
       if (payload.session) {
         const incoming = payload.session
 
@@ -165,15 +152,14 @@ export default function TimerPage() {
           setElapsedMs(incoming.elapsedMs || 0)
         }
       }
-    }
-
-    channel.on('broadcast', { event: 'session-sync' }, handleSessionSync)
+    })
 
     // Backup polling ringan setiap 1.5 detik (anti-putus sinyal)
     const interval = setInterval(async () => {
+      if (Date.now() - lastLocalActionAtRef.current < 2500) return
       try {
         const remote = await getActiveSession()
-        if (!remote) return
+        if (!remote || Date.now() - lastLocalActionAtRef.current < 2500) return
         setSession((prev) => {
           // Jangan timpa splits lokal jika Timer sedang aktif mencatat split
           if (
@@ -199,7 +185,10 @@ export default function TimerPage() {
       } catch {}
     }, 1500)
 
-    return () => clearInterval(interval)
+    return () => {
+      unsubscribe()
+      clearInterval(interval)
+    }
   }, [])
 
   // =========================================================================
@@ -220,6 +209,7 @@ export default function TimerPage() {
   // =========================================================================
   const handleStart = async () => {
     if (session.status !== 'UNLOCKED') return
+    stampNow(lastLocalActionAtRef)
     const now = Date.now()
     startTimeRef.current = now
 
@@ -232,8 +222,8 @@ export default function TimerPage() {
       updatedAt: new Date().toISOString(),
     }
     setSession(updated)
-    await saveActiveSession(updated)
     broadcastSessionEvent({ action: 'START_TIMER', session: updated })
+    await saveActiveSession(updated)
   }
 
   // =========================================================================
@@ -243,6 +233,10 @@ export default function TimerPage() {
     if (session.status !== 'RUNNING' || !startTimeRef.current) return
 
     const now = Date.now()
+    if (now - lastSplitAtRef.current < 250) return
+    lastSplitAtRef.current = now
+    stampNow(lastLocalActionAtRef)
+
     const currentElapsed = Math.max(0, now - startTimeRef.current)
     const formatted = formatTime(currentElapsed)
 
@@ -281,14 +275,43 @@ export default function TimerPage() {
 
     setSession(updated)
     setElapsedMs(currentElapsed)
-    await saveActiveSession(updated)
+    setSplitFlash(true)
+    setTimeout(() => setSplitFlash(false), 220)
     broadcastSessionEvent({ action: 'SPLIT_TIMER', session: updated })
+    await saveActiveSession(updated)
+  }
+
+  // =========================================================================
+  // ACTIONS: UNDO SPLIT TERAKHIR (JIKA TERPENCET DOUBLE / SALAH SPLIT)
+  // =========================================================================
+  const handleUndoSplit = async () => {
+    if ((session.status !== 'RUNNING' && session.status !== 'TIMER_COMPLETED') || session.splits.length === 0) {
+      return
+    }
+    stampNow(lastLocalActionAtRef)
+    const nextSplits = session.splits.slice(0, -1)
+    const resumedStartTime = session.startTime || Date.now() - (session.elapsedMs || 0)
+    if (session.status === 'TIMER_COMPLETED') {
+      startTimeRef.current = resumedStartTime
+    }
+
+    const updated: ActiveMatchSession = {
+      ...session,
+      status: 'RUNNING',
+      startTime: resumedStartTime,
+      splits: nextSplits,
+      updatedAt: new Date().toISOString(),
+    }
+    setSession(updated)
+    broadcastSessionEvent({ action: 'SPLIT_TIMER', session: updated })
+    await saveActiveSession(updated)
   }
 
   // =========================================================================
   // ACTIONS: RESET TIMER (FALSE START / ULANG DARI AWAL)
   // =========================================================================
   const handleReset = async () => {
+    stampNow(lastLocalActionAtRef)
     startTimeRef.current = null
     setElapsedMs(0)
 
@@ -302,8 +325,8 @@ export default function TimerPage() {
     }
     setSession(updated)
     setIsResetConfirmOpen(false)
-    await saveActiveSession(updated)
     broadcastSessionEvent({ action: 'RESET_TIMER', session: updated })
+    await saveActiveSession(updated)
   }
 
   // =========================================================================
@@ -427,7 +450,7 @@ export default function TimerPage() {
   const targetCount = activeFinishersTarget > 0 ? activeFinishersTarget : Math.max(1, participantsList.length)
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950 font-sans p-3 sm:p-4">
+    <div className="h-[100dvh] overflow-hidden bg-slate-950 text-slate-100 flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950 font-sans p-3 sm:p-4">
       {/* Top Header */}
       <header className="max-w-md w-full mx-auto flex items-center justify-between pb-3 border-b border-slate-800 shrink-0">
         <div className="flex items-center gap-2.5">
@@ -455,7 +478,11 @@ export default function TimerPage() {
       {/* Main Stopwatch Section */}
       <main className="max-w-md w-full mx-auto flex-1 flex flex-col justify-between py-3 space-y-3 min-h-0">
         {/* BIG NEON STOPWATCH DISPLAY */}
-        <div className="bg-slate-900 border-2 border-slate-800 rounded-3xl p-4 sm:p-5 text-center shadow-2xl relative overflow-hidden shrink-0">
+        <div
+          className={`bg-slate-900 border-2 rounded-3xl p-4 sm:p-5 text-center shadow-2xl relative overflow-hidden shrink-0 transition-colors duration-150 ${
+            splitFlash ? 'border-emerald-400 ring-4 ring-emerald-400/20' : 'border-slate-800'
+          }`}
+        >
           <div className="text-[10px] font-mono font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center justify-center gap-1.5">
             {isRunning && <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />}
             <span>
@@ -512,7 +539,18 @@ export default function TimerPage() {
         <div className="flex-1 bg-slate-900/80 border border-slate-800 rounded-2xl p-3 flex flex-col min-h-0 overflow-hidden">
           <div className="flex items-center justify-between pb-2 border-b border-slate-800 text-xs font-black uppercase tracking-wider text-slate-400 shrink-0">
             <span>SPLIT WAKTU</span>
-            <span>{session.splits.length} / {targetCount}</span>
+            <div className="flex items-center gap-2">
+              {(isRunning || isCompleted) && session.splits.length > 0 && (
+                <button
+                  onClick={handleUndoSplit}
+                  className="px-2 py-0.5 bg-slate-800 hover:bg-amber-500/20 text-amber-300 rounded-lg border border-slate-700 text-[10px] font-black uppercase tracking-wider transition-colors"
+                  title="Batalkan split terakhir"
+                >
+                  Undo
+                </button>
+              )}
+              <span>{session.splits.length} / {targetCount}</span>
+            </div>
           </div>
 
           <div className="flex-1 overflow-y-auto space-y-1.5 pt-2 pr-1 custom-scrollbar">

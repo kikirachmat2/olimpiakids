@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { LeaderboardItem } from '@/types/database'
 import { getLeaderboard } from '@/lib/queries'
 import { getActiveSession } from '@/lib/sessionStore'
+import { parseCsvLine, parseTimerToMs } from '@/lib/timeUtils'
 
 const SHEET_ID = '1A99yug1xh9N-1l3rEt6-RpYFZD5FpY-eJmFaXCwKpWI'
 const GID_LIVE_VISUAL = '1555128462'
@@ -10,83 +11,23 @@ let cachedLeaderboard: LeaderboardItem[] | null = null
 let lastFetchMs = 0
 const CACHE_TTL_MS = 1800
 
-function parseTimerToMs(raw: string | null | undefined): number | null {
-  if (!raw) return null
-  const s = String(raw).trim().replace(/,/g, '.').replace(/[sS"']/g, '')
-  if (!s || s === '--.--.--' || s === '-' || s.toUpperCase() === 'DNF' || s === '--') return null
-
-  let result: number | null = null
-  if (s.includes(':')) {
-    const cParts = s.split(':')
-    if (cParts.length === 2) {
-      const min = parseInt(cParts[0], 10)
-      const secCs = cParts[1].split('.')
-      if (secCs.length === 2) {
-        const sec = parseInt(secCs[0], 10)
-        const csStr = secCs[1]
-        const cs =
-          csStr.length === 1
-            ? parseInt(csStr, 10) * 100
-            : csStr.length === 2
-            ? parseInt(csStr, 10) * 10
-            : parseInt(csStr.substring(0, 3), 10)
-        result = (min * 60 + sec) * 1000 + cs
-      } else {
-        const sec = parseInt(cParts[1], 10)
-        result = (min * 60 + sec) * 1000
-      }
-    } else if (cParts.length === 3) {
-      const p0 = parseInt(cParts[0], 10)
-      const p1 = parseInt(cParts[1], 10)
-      const p2Str = cParts[2]
-      const cs =
-        p2Str.length === 1
-          ? parseInt(p2Str, 10) * 100
-          : p2Str.length === 2
-          ? parseInt(p2Str, 10) * 10
-          : parseInt(p2Str.substring(0, 3), 10)
-      result = (p0 * 60 + p1) * 1000 + cs
-    }
-  } else {
-    const parts = s.split('.')
-    if (parts.length === 3) {
-      const min = parseInt(parts[0], 10)
-      const sec = parseInt(parts[1], 10)
-      const csStr = parts[2]
-      const cs =
-        csStr.length === 1
-          ? parseInt(csStr, 10) * 100
-          : csStr.length === 2
-          ? parseInt(csStr, 10) * 10
-          : parseInt(csStr.substring(0, 3), 10)
-      result = (min * 60 + sec) * 1000 + cs
-    } else if (parts.length === 2) {
-      const sec = parseInt(parts[0], 10)
-      const csStr = parts[1]
-      const cs =
-        csStr.length === 1
-          ? parseInt(csStr, 10) * 100
-          : csStr.length === 2
-          ? parseInt(csStr, 10) * 10
-          : parseInt(csStr.substring(0, 3), 10)
-      result = sec * 1000 + cs
-    } else if (parts.length === 1) {
-      const n = parseInt(parts[0], 10)
-      result = isNaN(n) ? null : n * 1000
-    }
-  }
-
-  return result === null || isNaN(result) ? null : result
-}
-
-export async function GET() {
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url)
+  const forceFresh = searchParams.get('refresh') === 'true'
   const now = Date.now()
-  if (cachedLeaderboard && now - lastFetchMs < CACHE_TTL_MS) {
-    return NextResponse.json({
-      ok: true,
-      source: 'sheet_cache',
-      leaderboard: cachedLeaderboard,
-    })
+  if (!forceFresh && cachedLeaderboard && now - lastFetchMs < CACHE_TTL_MS) {
+    return NextResponse.json(
+      {
+        ok: true,
+        source: 'sheet_cache',
+        leaderboard: cachedLeaderboard,
+      },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+        },
+      }
+    )
   }
 
   try {
@@ -117,7 +58,7 @@ export async function GET() {
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim()
         if (!line) continue
-        const parts = line.split(',')
+        const parts = parseCsvLine(line)
         const colNo = (parts[0] || '').trim().toUpperCase()
         const bib = (parts[1] || '').trim().toUpperCase()
         const name = (parts[2] || '').trim()
@@ -189,11 +130,18 @@ export async function GET() {
         cachedLeaderboard = leaderboard
         lastFetchMs = now
 
-        return NextResponse.json({
-          ok: true,
-          source: 'live_visual_sheet',
-          leaderboard,
-        })
+        return NextResponse.json(
+          {
+            ok: true,
+            source: 'live_visual_sheet',
+            leaderboard,
+          },
+          {
+            headers: {
+              'Cache-Control': 'no-store, no-cache, must-revalidate',
+            },
+          }
+        )
       }
     }
   } catch (err) {
@@ -202,10 +150,17 @@ export async function GET() {
 
   // Fallback ke Supabase jika Google Sheets sedang tidak terjangkau
   const fallback = await getLeaderboard(2)
-  return NextResponse.json({
-    ok: !fallback.error,
-    source: 'supabase_fallback',
-    leaderboard: fallback.data || [],
-  })
+  return NextResponse.json(
+    {
+      ok: !fallback.error,
+      source: 'supabase_fallback',
+      leaderboard: fallback.data || [],
+    },
+    {
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+      },
+    }
+  )
 }
 

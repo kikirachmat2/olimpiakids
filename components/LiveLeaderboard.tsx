@@ -28,6 +28,7 @@ export default function LiveLeaderboard() {
   const countdownIntervalRef = React.useRef<NodeJS.Timeout | null>(null)
 
   const previousRanksRef = React.useRef<Map<string, number>>(new Map())
+  const activeRaceRef = React.useRef<RaceEvent | null>(null)
   const toastTimerRef = React.useRef<NodeJS.Timeout | null>(null)
   const celebrationTimerRef = React.useRef<NodeJS.Timeout | null>(null)
   const isMutedRef = React.useRef(isMuted)
@@ -203,14 +204,17 @@ export default function LiveLeaderboard() {
         }
       } catch {}
 
-      // Prioritas 2: Fallback ke Supabase jika endpoint live sheet gagal
-      const raceRes = await getActiveRace()
-      if (!raceRes.error && raceRes.data) {
-        setActiveRace(raceRes.data)
-        if (!nextData) {
-          const boardRes = await getLeaderboard(raceRes.data.id)
-          if (!boardRes.error && boardRes.data) {
-            nextData = boardRes.data
+      // Prioritas 2: Fallback ke Supabase jika endpoint live sheet gagal (dan cache activeRace)
+      if (!activeRaceRef.current || !nextData) {
+        const raceRes = await getActiveRace()
+        if (!raceRes.error && raceRes.data) {
+          activeRaceRef.current = raceRes.data
+          setActiveRace(raceRes.data)
+          if (!nextData) {
+            const boardRes = await getLeaderboard(raceRes.data.id)
+            if (!boardRes.error && boardRes.data) {
+              nextData = boardRes.data
+            }
           }
         }
       }
@@ -273,6 +277,14 @@ export default function LiveLeaderboard() {
           }
           setSuspenseCountdown(null)
           pendingDataRef.current = null
+          setCelebrations({})
+          setActiveToast(null)
+          const resetRanksMap = new Map<string, number>()
+          for (let idx = 0; idx < nextData.length; idx++) {
+            const item = nextData[idx]
+            resetRanksMap.set(item.bib_number, item.rank || idx + 1)
+          }
+          previousRanksRef.current = resetRanksMap
           setLeaderboard(nextData)
           leaderboardRef.current = nextData
         } else if (!countdownIntervalRef.current) {
@@ -402,12 +414,18 @@ export default function LiveLeaderboard() {
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -skew-x-12 translate-x-[-150%] animate-[shimmer_1.5s_infinite]" />
                 <div className="font-display font-black text-xs sm:text-base md:text-lg lg:text-xl xl:text-2xl tracking-wide uppercase leading-none drop-shadow-sm flex items-center justify-center gap-2">
-                  <span className="text-base sm:text-2xl animate-spin shrink-0">⏱️</span>
+                  <span className="text-base sm:text-2xl animate-pulse shrink-0">⏱️</span>
                   <span className="truncate">HASIL MATCH SELESAI • UPDATE KLASEMEN DALAM:</span>
                   <span className="text-yellow-200 text-base sm:text-2xl font-mono font-black underline shrink-0">
                     {suspenseCountdown}s
                   </span>
                   <span className="text-base sm:text-2xl animate-bounce shrink-0">🔥</span>
+                </div>
+                <div className="absolute bottom-0 left-0 right-0 h-1 bg-amber-900/30">
+                  <div
+                    className="h-full bg-yellow-200 transition-[width] duration-1000 linear"
+                    style={{ width: `${(suspenseCountdown / 10) * 100}%` }}
+                  />
                 </div>
               </motion.div>
             ) : activeToast ? (
@@ -556,6 +574,12 @@ export default function LiveLeaderboard() {
           </AnimatePresence>
         </div>
       </div>
+
+      {isMuted && (
+        <div className="fixed bottom-3 right-3 z-40 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[11px] font-bold tracking-wide backdrop-blur-sm border border-white/20 pointer-events-none select-none">
+          🔇 MUTED (M)
+        </div>
+      )}
     </div>
   )
 }

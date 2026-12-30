@@ -72,6 +72,7 @@ const SYNC_CHANNEL_NAME = 'olimpiakids-live-mirror'
 let broadcastChannel: ReturnType<typeof supabase.channel> | null = null
 let isChannelSubscribed = false
 const pendingBroadcastQueue: Array<{ event: string; payload: unknown }> = []
+const sessionSyncListeners = new Set<(payload: RealtimeSessionPayload) => void>()
 
 export function getSyncChannel() {
   if (!broadcastChannel) {
@@ -81,6 +82,16 @@ export function getSyncChannel() {
           self: false, // jangan dengar pesan sendiri
         },
       },
+    })
+
+    broadcastChannel.on('broadcast', { event: 'session-sync' }, ({ payload }) => {
+      const typed = payload as RealtimeSessionPayload | undefined
+      if (!typed || typed.senderId === CLIENT_ID) return
+      sessionSyncListeners.forEach((cb) => {
+        try {
+          cb(typed)
+        } catch {}
+      })
     })
 
     broadcastChannel.subscribe((status) => {
@@ -103,6 +114,16 @@ export function getSyncChannel() {
     })
   }
   return broadcastChannel
+}
+
+export function subscribeSessionSync(
+  callback: (payload: RealtimeSessionPayload) => void
+): () => void {
+  getSyncChannel()
+  sessionSyncListeners.add(callback)
+  return () => {
+    sessionSyncListeners.delete(callback)
+  }
 }
 
 /**

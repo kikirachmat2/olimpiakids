@@ -186,17 +186,12 @@ export default function RankRow({
       <div className="font-sans font-extrabold text-xs sm:text-base md:text-lg lg:text-xl xl:text-2xl truncate pl-2 sm:pl-3 pr-1 flex items-center gap-1.5">
         <span className="truncate">{participant_name}</span>
         {isFirst && !isDnf && <span className="text-xs sm:text-base shrink-0">👑</span>}
-        {isDnf && (
-          <span className="text-[10px] sm:text-xs bg-red-950 text-red-200 px-2 py-0.5 rounded-md border border-red-400/50 font-black uppercase tracking-wider shrink-0">
-            DNF
-          </span>
-        )}
       </div>
 
       {/* Kolom 4 (22%): TIMER DENGAN WARNA SPESIAL (JIKA DNF, MUNCULKAN DNF) */}
       <div className="flex justify-center items-center">
         <div
-          className={`w-[95%] sm:w-[88%] max-w-[130px] md:max-w-[150px] xl:max-w-[165px] py-1 sm:py-1.5 lg:py-2 rounded-full text-center font-mono font-black text-[11px] sm:text-sm md:text-base lg:text-lg xl:text-xl tracking-tight ${timerStyle}`}
+          className={`w-[95%] sm:w-[88%] max-w-[130px] md:max-w-[150px] xl:max-w-[165px] py-1 sm:py-1.5 lg:py-2 rounded-full text-center font-mono font-black tabular-nums text-[11px] sm:text-sm md:text-base lg:text-lg xl:text-xl tracking-tight ${timerStyle}`}
         >
           {isDnf ? 'DNF' : formatTimerMMSSCC(duration_ms)}
         </div>

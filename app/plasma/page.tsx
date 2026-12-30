@@ -2,28 +2,11 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Trophy, CheckCircle2, Lock, Sparkles, Clock, Zap } from 'lucide-react'
+import { CheckCircle2, Lock, Sparkles, Clock } from 'lucide-react'
 import { DEFAULT_MATCHES, WasitMatch, WasitParticipant } from '@/lib/wasitDefaults'
-import {
-  getSyncChannel,
-  broadcastSessionEvent,
-  CLIENT_ID,
-  RealtimeSessionPayload,
-} from '@/lib/realtimeSync'
-import {
-  ActiveMatchSession,
-  INITIAL_MATCH_SESSION,
-  getActiveSession,
-} from '@/lib/sessionStore'
-
-function formatTime(ms: number): string {
-  if (ms < 0) ms = 0
-  const minutes = Math.floor(ms / 60000)
-  const seconds = Math.floor((ms % 60000) / 1000)
-  const centiseconds = Math.floor((ms % 1000) / 10)
-  const pad = (n: number) => (n < 10 ? '0' + n : String(n))
-  return `${pad(minutes)}:${pad(seconds)}.${pad(centiseconds)}`
-}
+import { subscribeSessionSync } from '@/lib/realtimeSync'
+import { ActiveMatchSession } from '@/lib/sessionStore'
+import { formatStopwatchMMSSCC as formatTime } from '@/lib/timeUtils'
 
 export default function PlasmaDisplayPage() {
   const [matches, setMatches] = useState<WasitMatch[]>(DEFAULT_MATCHES)
@@ -49,7 +32,6 @@ export default function PlasmaDisplayPage() {
 
   // Stopwatch state
   const [isRunning, setIsRunning] = useState(false)
-  const [isPaused, setIsPaused] = useState(false)
   const [elapsedMs, setElapsedMs] = useState(0)
 
   // Status gembok match yang sedang ditampilkan
@@ -59,16 +41,164 @@ export default function PlasmaDisplayPage() {
 
   const startTimeRef = useRef<number | null>(null)
   const animFrameRef = useRef<number | null>(null)
-  const lastVersionRef = useRef<number>(0)
+  const displayedMatchIdRef = useRef<number>(1)
 
   const displayedMatch =
     matches.find((m) => m.id === displayedMatchId) || matches[0] || DEFAULT_MATCHES[0]
 
   // =========================================================================
-  // 1. INITIAL LOAD: Fetch matches & Active Session
+  // 1. LOGIKA PENERIMAAN SESI (SESSION DISPATCHER)
+  // =========================================================================
+  const applySessionToPlasma = useCallback(
+    (s: ActiveMatchSession, isInitial = false) => {
+      if (!s) return
+
+      const targetId = s.matchId || 1
+      const statusUpper = (s.status || 'LOCKED').toUpperCase() as
+        | 'LOCKED'
+        | 'UNLOCKED'
+        | 'RUNNING'
+        | 'TIMER_COMPLETED'
+        | 'LOCKED_FINAL'
+      const fallbackList =
+        DEFAULT_MATCHES.find((m) => m.id === targetId)?.participants ||
+        DEFAULT_MATCHES[0]?.participants ||
+        []
+      const resolvedParticipants =
+        s.participants && s.participants.length > 0 ? s.participants : fallbackList
+
+      const currentDisplayedId = displayedMatchIdRef.current
+      const isMatchSwitch = targetId !== currentDisplayedId
+
+      if (isInitial) {
+        displayedMatchIdRef.current = targetId
+        setDisplayedMatchId(targetId)
+        setParticipants(resolvedParticipants)
+        setSplits(s.splits || [])
+        setMatchStatus(statusUpper)
+        if (statusUpper === 'LOCKED_FINAL') {
+          setIsLockedFinal(true)
+          if (s.results) setFinalResults(s.results)
+        } else {
+          setIsLockedFinal(false)
+        }
+        if (statusUpper === 'RUNNING' && s.startTime) {
+          startTimeRef.current = s.startTime
+          setIsRunning(true)
+        } else {
+          setIsRunning(false)
+          setElapsedMs(s.elapsedMs || 0)
+        }
+        return
+      }
+
+      // Deteksi full DB reset (kembali ke Match 1 LOCKED tanpa matchStatuses & splits)
+      const isDbReset =
+        targetId === 1 &&
+        statusUpper === 'LOCKED' &&
+        (!s.matchStatuses || Object.keys(s.matchStatuses).length === 0) &&
+        (!s.splits || s.splits.length === 0)
+
+      // Jika Wasit sedang memilih match baru di HP tapi statusnya MASIH 'LOCKED' (bukan DB reset):
+      // Plasma JANGAN ganti tampilan! Tetap stay di match sebelumnya.
+      if (isMatchSwitch && statusUpper === 'LOCKED' && !isDbReset) {
+        return
+      }
+
+      // Jika status kembali LOCKED (Reset Match saat ini atau Reset Database):
+      if (statusUpper === 'LOCKED') {
+        displayedMatchIdRef.current = targetId
+        setDisplayedMatchId(targetId)
+        setParticipants(resolvedParticipants)
+        setSplits([])
+        setFinalResults([])
+        setIsLockedFinal(false)
+        setMatchStatus('LOCKED')
+        setIsRunning(false)
+        setElapsedMs(0)
+        startTimeRef.current = null
+        return
+      }
+
+      // Jika Wasit MEMBUKA GEMBOK match baru (status === 'UNLOCKED'):
+      if (isMatchSwitch && statusUpper === 'UNLOCKED') {
+        displayedMatchIdRef.current = targetId
+        setDisplayedMatchId(targetId)
+        setParticipants(resolvedParticipants)
+        setSplits([])
+        setFinalResults([])
+        setIsLockedFinal(false)
+        setMatchStatus('UNLOCKED')
+        setIsRunning(false)
+        setElapsedMs(0)
+        startTimeRef.current = null
+        return
+      }
+
+      // Match yang sama atau transisi aktif lainnya
+      displayedMatchIdRef.current = targetId
+      setDisplayedMatchId(targetId)
+      setMatchStatus(statusUpper)
+      setParticipants(resolvedParticipants)
+
+      if (s.splits) {
+        setSplits(s.splits)
+      }
+
+      if (statusUpper === 'LOCKED_FINAL') {
+        setIsLockedFinal(true)
+        setIsRunning(false)
+        if (s.results && s.results.length > 0) {
+          setFinalResults(s.results)
+        } else {
+          let finisherIdx = 0
+          const merged = resolvedParticipants.map((p) => {
+            const isDnf = p.status === 'dnf'
+            if (isDnf) {
+              return {
+                position: 9999,
+                bib_number: p.bib_number,
+                name: p.name,
+                status: 'dnf',
+                timer: 'DNF',
+              }
+            }
+            const sp = s.splits?.[finisherIdx]
+            const pos = finisherIdx + 1
+            finisherIdx++
+            return {
+              position: pos,
+              bib_number: p.bib_number,
+              name: p.name,
+              status: 'finished',
+              timer: sp?.timer || '--.--.--',
+            }
+          })
+          setFinalResults(merged)
+        }
+      } else {
+        setIsLockedFinal(false)
+      }
+
+      if (statusUpper === 'RUNNING') {
+        if (s.startTime) startTimeRef.current = s.startTime
+        setIsRunning(true)
+      } else if (statusUpper === 'TIMER_COMPLETED') {
+        setIsRunning(false)
+        if (s.elapsedMs) setElapsedMs(s.elapsedMs)
+      } else if (statusUpper === 'UNLOCKED') {
+        setIsRunning(false)
+        setElapsedMs(0)
+        startTimeRef.current = null
+      }
+    },
+    []
+  )
+
+  // =========================================================================
+  // 2. INITIAL LOAD: Fetch matches & Active Session
   // =========================================================================
   useEffect(() => {
-    // A. Ambil daftar match
     fetch('/api/wasit/matches?refresh=true')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -76,7 +206,9 @@ export default function PlasmaDisplayPage() {
           setMatches(data.matches)
           setParticipants((prev) => {
             if (!prev || prev.length === 0) {
-              const found = data.matches.find((m: WasitMatch) => m.id === displayedMatchId) || data.matches[0]
+              const found =
+                data.matches.find((m: WasitMatch) => m.id === displayedMatchIdRef.current) ||
+                data.matches[0]
               return found?.participants || DEFAULT_MATCHES[0]?.participants || []
             }
             return prev
@@ -85,7 +217,6 @@ export default function PlasmaDisplayPage() {
       })
       .catch(() => {})
 
-    // B. Ambil session aktif dari server
     fetch('/api/plasma/state', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
@@ -95,10 +226,10 @@ export default function PlasmaDisplayPage() {
         }
       })
       .catch(() => {})
-  }, [displayedMatchId])
+  }, [applySessionToPlasma])
 
   // =========================================================================
-  // 2. STOPWATCH RAF LOOP (Smooth 60FPS)
+  // 3. STOPWATCH RAF LOOP (Smooth 60FPS)
   // =========================================================================
   useEffect(() => {
     if (isRunning && startTimeRef.current) {
@@ -123,147 +254,14 @@ export default function PlasmaDisplayPage() {
   }, [isRunning])
 
   // =========================================================================
-  // 3. LOGIKA PENERIMAAN SESI (SESSION DISPATCHER)
-  // =========================================================================
-  const applySessionToPlasma = useCallback(
-    (s: ActiveMatchSession, isInitial = false) => {
-      if (!s) return
-
-      const targetId = s.matchId || 1
-      const statusUpper = (s.status || 'LOCKED').toUpperCase() as
-        | 'LOCKED'
-        | 'UNLOCKED'
-        | 'RUNNING'
-        | 'TIMER_COMPLETED'
-        | 'LOCKED_FINAL'
-      const fallbackList =
-        DEFAULT_MATCHES.find((m) => m.id === targetId)?.participants ||
-        DEFAULT_MATCHES[0]?.participants ||
-        []
-      const resolvedParticipants =
-        s.participants && s.participants.length > 0 ? s.participants : fallbackList
-
-      // ATURAN KRUSIAL:
-      // Jika match sebelumnya sudah LOCKED_FINAL, Plasma HARUS TETAP STAY
-      // dengan data match tersebut sampai wasit secara eksplisit MEMBUKA GEMBOK
-      // match baru (status === 'UNLOCKED').
-      setDisplayedMatchId((currentDisplayedId) => {
-        const isMatchSwitch = targetId !== currentDisplayedId
-
-        if (isInitial) {
-          // Saat pertama kali buka: tampilkan match 1 (atau match aktif)
-          setParticipants(resolvedParticipants)
-          setSplits(s.splits || [])
-          setMatchStatus(statusUpper)
-          if (statusUpper === 'LOCKED_FINAL') {
-            setIsLockedFinal(true)
-            if (s.results) setFinalResults(s.results)
-          } else {
-            setIsLockedFinal(false)
-          }
-          if (statusUpper === 'RUNNING' && s.startTime) {
-            startTimeRef.current = s.startTime
-            setIsRunning(true)
-          } else {
-            setIsRunning(false)
-            setElapsedMs(s.elapsedMs || 0)
-          }
-          return targetId
-        }
-
-        // Jika Wasit sedang memilih match baru di HP tapi statusnya MASIH 'LOCKED':
-        // Plasma JANGAN ganti tampilan! Tetap stay di match sebelumnya.
-        if (isMatchSwitch && statusUpper === 'LOCKED') {
-          return currentDisplayedId
-        }
-
-        // Jika Wasit MEMBUKA GEMBOK match baru (status === 'UNLOCKED'):
-        // Plasma BERUBAH dengan animasi pindah ke data match baru & timer 00:00.00!
-        if (isMatchSwitch && statusUpper === 'UNLOCKED') {
-          setParticipants(resolvedParticipants)
-          setSplits([])
-          setFinalResults([])
-          setIsLockedFinal(false)
-          setMatchStatus('UNLOCKED')
-          setIsRunning(false)
-          setIsPaused(false)
-          setElapsedMs(0)
-          startTimeRef.current = null
-          return targetId
-        }
-
-        // Jika masih di match yang sama (atau switch yang valid):
-        if (!isMatchSwitch || statusUpper !== 'LOCKED') {
-          setMatchStatus(statusUpper)
-          setParticipants(resolvedParticipants)
-
-          if (s.splits) {
-            setSplits(s.splits)
-          }
-
-          if (statusUpper === 'LOCKED_FINAL') {
-            setIsLockedFinal(true)
-            setIsRunning(false)
-            setIsPaused(false)
-            if (s.results && s.results.length > 0) {
-              setFinalResults(s.results)
-            } else {
-              // Rekonstruksi jika results belum terformat
-              const merged = resolvedParticipants.map((p, idx) => {
-                const isDnf = p.status === 'dnf'
-                const sp = s.splits?.[idx]
-                return {
-                  position: isDnf ? 9999 : idx + 1,
-                  bib_number: p.bib_number,
-                  name: p.name,
-                  status: isDnf ? 'dnf' : 'finished',
-                  timer: isDnf ? 'DNF' : sp?.timer || '--.--.--',
-                }
-              })
-              setFinalResults(merged)
-            }
-          } else {
-            setIsLockedFinal(false)
-          }
-
-          if (statusUpper === 'RUNNING') {
-            if (s.startTime) startTimeRef.current = s.startTime
-            setIsRunning(true)
-            setIsPaused(false)
-          } else if (statusUpper === 'TIMER_COMPLETED') {
-            setIsRunning(false)
-            setIsPaused(false)
-            if (s.elapsedMs) setElapsedMs(s.elapsedMs)
-          } else if (statusUpper === 'UNLOCKED') {
-            setIsRunning(false)
-            setIsPaused(false)
-            setElapsedMs(0)
-            startTimeRef.current = null
-          }
-
-          return targetId
-        }
-
-        return currentDisplayedId
-      })
-    },
-    []
-  )
-
-  // =========================================================================
   // 4. REALTIME WEBSOCKET SUBSCRIPTION + HEARTBEAT
   // =========================================================================
   useEffect(() => {
-    const channel = getSyncChannel()
-
-    const handleSessionSync = ({ payload }: { payload: RealtimeSessionPayload }) => {
-      if (!payload || payload.senderId === CLIENT_ID) return
+    const unsubscribe = subscribeSessionSync((payload) => {
       if (payload.session) {
         applySessionToPlasma(payload.session, false)
       }
-    }
-
-    channel.on('broadcast', { event: 'session-sync' }, handleSessionSync)
+    })
 
     // Polling background setiap 1.5 detik sebagai backup anti-putus
     const interval = setInterval(async () => {
@@ -278,6 +276,7 @@ export default function PlasmaDisplayPage() {
     }, 1500)
 
     return () => {
+      unsubscribe()
       clearInterval(interval)
     }
   }, [applySessionToPlasma])
@@ -397,16 +396,16 @@ export default function PlasmaDisplayPage() {
               className="flex-1 min-h-0 bg-slate-900/90 border-2 border-amber-500/50 rounded-2xl sm:rounded-3xl p-3 sm:p-4 flex flex-col shadow-[0_0_50px_rgba(245,158,11,0.2)] backdrop-blur-md overflow-hidden"
             >
               {/* Header Kartu Hasil Terpadu */}
-              <div className="flex items-center justify-between pb-2.5 border-b border-slate-800 shrink-0">
-                <div className="flex items-center gap-2.5">
-                  <span className="text-2xl sm:text-3xl">🏅</span>
-                  <h2 className="font-display font-black text-sm sm:text-base md:text-lg lg:text-xl text-white uppercase tracking-wider">
+              <div className="flex items-center justify-between py-1 pb-2 border-b border-slate-800 shrink-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl sm:text-2xl">🏅</span>
+                  <h2 className="font-display font-black text-sm sm:text-base md:text-lg text-white uppercase tracking-wider">
                     HASIL RESMI PERTANDINGAN
                   </h2>
                 </div>
 
-                <div className="flex items-center gap-2 px-3 py-1 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs sm:text-sm font-black uppercase tracking-wider">
-                  <Sparkles className="w-4 h-4 text-amber-300" />
+                <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-black uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                   <span>SAH</span>
                 </div>
               </div>
@@ -418,15 +417,18 @@ export default function PlasmaDisplayPage() {
                   gridTemplateRows: `repeat(${participantCount}, minmax(0, 1fr))`,
                 }}
               >
-                {sortedParticipants.map((p, idx) => {
-                  const position = idx + 1
-                  const isDnf = p.status === 'dnf'
+                {(() => {
+                  let finisherCounter = 0
+                  return sortedParticipants.map((p, idx) => {
+                    const position = idx + 1
+                    const isDnf = p.status === 'dnf'
+                    const finisherIdx = isDnf ? -1 : finisherCounter++
 
-                  // Cari catatan waktu dari finalResults atau splits
-                  const matchingResult = finalResults.find((r) => r.bib_number === p.bib_number)
-                  const timerDisplay = isDnf
-                    ? 'DNF'
-                    : matchingResult?.timer || splits[idx]?.timer || '--.--.--'
+                    // Cari catatan waktu dari finalResults atau splits
+                    const matchingResult = finalResults.find((r) => r.bib_number === p.bib_number)
+                    const timerDisplay = isDnf
+                      ? 'DNF'
+                      : matchingResult?.timer || splits[finisherIdx]?.timer || '--.--.--'
 
                   // Rank Badge
                   let rankBadge = (
@@ -519,7 +521,8 @@ export default function PlasmaDisplayPage() {
                       </div>
                     </motion.div>
                   )
-                })}
+                })
+                })()}
               </div>
             </motion.div>
           ) : (
@@ -660,11 +663,6 @@ export default function PlasmaDisplayPage() {
                   {isRunning && (
                     <span className="text-[11px] font-black uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full animate-pulse">
                       LIVE
-                    </span>
-                  )}
-                  {isPaused && (
-                    <span className="text-[11px] font-black uppercase tracking-wider text-yellow-300 bg-yellow-500/10 border border-yellow-500/30 px-2.5 py-0.5 rounded-full">
-                      DIJEDA
                     </span>
                   )}
                 </div>

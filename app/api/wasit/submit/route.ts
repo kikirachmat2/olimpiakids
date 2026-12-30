@@ -5,84 +5,28 @@ import {
   getActiveSession,
   ActiveMatchSession,
   INITIAL_MATCH_SESSION,
+  MATCHES_STORE_EVENT_ID,
   getGlobalDnfBibs,
   saveGlobalDnfBibs,
 } from '@/lib/sessionStore'
 import { DEFAULT_MATCHES } from '@/lib/wasitDefaults'
+import { parseTimerToMs } from '@/lib/timeUtils'
+
+interface SubmittedResultItem {
+  position?: number | string
+  bib_number: string
+  name: string
+  status?: string
+  timer?: string
+}
+
+interface SubmittedSplitItem {
+  position: number
+  timer: string
+  elapsedMs?: number
+}
 
 const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzW7iHQryhHG5Qw7-m3Kx-OGZ1RcykxdzCeQJIRE3slHSm-dirgVWSj5P_7WZQRJT0QCA/exec'
-
-/**
- * Konversi format timer ("00:02.55" / "02.55" / "DNF") menjadi milidetik
- */
-function parseTimerToMs(raw: string | null | undefined): number | null {
-  if (!raw) return null
-  const s = String(raw).trim().replace(/,/g, '.').replace(/[sS"']/g, '')
-  if (!s || s === '--.--.--' || s === '-' || s.toUpperCase() === 'DNF' || s === '--') return null
-
-  let result: number | null = null
-  if (s.includes(':')) {
-    const cParts = s.split(':')
-    if (cParts.length === 2) {
-      const min = parseInt(cParts[0], 10)
-      const secCs = cParts[1].split('.')
-      if (secCs.length === 2) {
-        const sec = parseInt(secCs[0], 10)
-        const csStr = secCs[1]
-        const cs =
-          csStr.length === 1
-            ? parseInt(csStr, 10) * 100
-            : csStr.length === 2
-            ? parseInt(csStr, 10) * 10
-            : parseInt(csStr.substring(0, 3), 10)
-        result = (min * 60 + sec) * 1000 + cs
-      } else {
-        const sec = parseInt(cParts[1], 10)
-        result = (min * 60 + sec) * 1000
-      }
-    } else if (cParts.length === 3) {
-      const p0 = parseInt(cParts[0], 10)
-      const p1 = parseInt(cParts[1], 10)
-      const p2Str = cParts[2]
-      const cs =
-        p2Str.length === 1
-          ? parseInt(p2Str, 10) * 100
-          : p2Str.length === 2
-          ? parseInt(p2Str, 10) * 10
-          : parseInt(p2Str.substring(0, 3), 10)
-      result = (p0 * 60 + p1) * 1000 + cs
-    }
-  } else {
-    const parts = s.split('.')
-    if (parts.length === 3) {
-      const min = parseInt(parts[0], 10)
-      const sec = parseInt(parts[1], 10)
-      const csStr = parts[2]
-      const cs =
-        csStr.length === 1
-          ? parseInt(csStr, 10) * 100
-          : csStr.length === 2
-          ? parseInt(csStr, 10) * 10
-          : parseInt(csStr.substring(0, 3), 10)
-      result = (min * 60 + sec) * 1000 + cs
-    } else if (parts.length === 2) {
-      const sec = parseInt(parts[0], 10)
-      const csStr = parts[1]
-      const cs =
-        csStr.length === 1
-          ? parseInt(csStr, 10) * 100
-          : csStr.length === 2
-          ? parseInt(csStr, 10) * 10
-          : parseInt(csStr.substring(0, 3), 10)
-      result = sec * 1000 + cs
-    } else if (parts.length === 1) {
-      const n = parseInt(parts[0], 10)
-      result = isNaN(n) ? null : n * 1000
-    }
-  }
-
-  return result === null || isNaN(result) ? null : result
-}
 
 /**
  * Helper untuk meng-update tabel race_results di Supabase (Event ID = 2)
@@ -187,8 +131,9 @@ export async function POST(request: Request) {
           }).catch(() => {})
         } catch {}
       }
-      // Bersihkan daftar DNF global & kembalikan session ke Match 1 LOCKED
+      // Bersihkan daftar DNF global, custom match moves, & kembalikan session ke Match 1 LOCKED
       await saveGlobalDnfBibs([])
+      await supabase.from('race_events').delete().eq('id', MATCHES_STORE_EVENT_ID)
       const cleanInitial: ActiveMatchSession = {
         ...INITIAL_MATCH_SESSION,
         matchStatuses: {},
@@ -223,7 +168,7 @@ export async function POST(request: Request) {
         matchId,
         matchTitle: matchTitle || `MATCH ${matchId}`,
         status: 'LOCKED',
-        participants: results.map((r: any, idx: number) => ({
+        participants: (results as SubmittedResultItem[]).map((r, idx) => ({
           position: idx + 1,
           bib_number: r.bib_number,
           name: r.name,
@@ -238,7 +183,8 @@ export async function POST(request: Request) {
       }
       await saveActiveSession(resetSession)
 
-      const bibs = results.map((r: any) => String(r.bib_number || '').trim().toUpperCase()).filter(Boolean)
+      const typedResults = results as SubmittedResultItem[]
+      const bibs = typedResults.map((r) => String(r.bib_number || '').trim().toUpperCase()).filter(Boolean)
       if (bibs.length > 0) {
         // 1. Hapus bib match ini dari Global DNF Store
         const currentGlobalDnf = await getGlobalDnfBibs()
@@ -254,7 +200,7 @@ export async function POST(request: Request) {
               body: JSON.stringify({
                 action: 'SUBMIT_URUTAN',
                 matchId,
-                results: results.map((r: any, idx: number) => ({
+                results: typedResults.map((r, idx) => ({
                   bib_number: r.bib_number,
                   name: r.name,
                   position: idx + 1,
@@ -268,7 +214,7 @@ export async function POST(request: Request) {
               body: JSON.stringify({
                 action: 'SUBMIT_TIMER',
                 matchId,
-                splits: Array.from({ length: Math.max(results.length, 10) }).map((_, idx) => ({
+                splits: Array.from({ length: Math.max(typedResults.length, 10) }).map((_, idx) => ({
                   position: idx + 1,
                   timer: '=IF(1=1,"","")',
                 })),
@@ -280,7 +226,7 @@ export async function POST(request: Request) {
               body: JSON.stringify({
                 action: 'SUBMIT_URUTAN',
                 matchId,
-                results: results.map((r: any) => ({
+                results: typedResults.map((r) => ({
                   bib_number: r.bib_number,
                   name: r.name,
                   position: '',
@@ -317,10 +263,12 @@ export async function POST(request: Request) {
     const nowIso = new Date().toISOString()
 
     // 1. Bangun daftar split resmi berdasarkan urutan finisher (non-DNF)
-    const nonDnfResults = results.filter((r: any) => r.status !== 'dnf' && r.position !== 9999)
-    const effectiveSplits = nonDnfResults.map((r: any, idx: number) => {
-      const tStr = r.timer && r.timer !== '--.--.--' ? r.timer : splits?.[idx]?.timer || ''
-      const ms = parseTimerToMs(tStr) ?? splits?.[idx]?.elapsedMs ?? 0
+    const typedResults = results as SubmittedResultItem[]
+    const typedSplits = (splits || []) as SubmittedSplitItem[]
+    const nonDnfResults = typedResults.filter((r) => r.status !== 'dnf' && r.position !== 9999)
+    const effectiveSplits = nonDnfResults.map((r, idx) => {
+      const tStr = r.timer && r.timer !== '--.--.--' ? r.timer : typedSplits[idx]?.timer || ''
+      const ms = parseTimerToMs(tStr) ?? typedSplits[idx]?.elapsedMs ?? 0
       return {
         position: idx + 1,
         timer: tStr,
@@ -329,10 +277,10 @@ export async function POST(request: Request) {
     })
 
     // 2. Perbarui Global DNF Store (Kebal terhadap overwrite RPC Apps Script lama)
-    const matchAllBibs = results.map((r: any) => String(r.bib_number || '').trim().toUpperCase()).filter(Boolean)
-    const matchDnfBibs = results
-      .filter((r: any) => r.status === 'dnf' || r.timer === 'DNF' || r.position === 9999)
-      .map((r: any) => String(r.bib_number || '').trim().toUpperCase())
+    const matchAllBibs = typedResults.map((r) => String(r.bib_number || '').trim().toUpperCase()).filter(Boolean)
+    const matchDnfBibs = typedResults
+      .filter((r) => r.status === 'dnf' || r.timer === 'DNF' || r.position === 9999)
+      .map((r) => String(r.bib_number || '').trim().toUpperCase())
       .filter(Boolean)
 
     const existingGlobalDnf = await getGlobalDnfBibs()
