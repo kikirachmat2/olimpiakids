@@ -370,8 +370,8 @@ export default function TimerPage() {
               MASUK KE MEJA TIMER
             </button>
           </form>
-          <div className="mt-6 pt-4 border-t border-white/10 text-[11px] text-blue-300/70">
-            PIN Petugas Timer: <code className="text-yellow-300 font-bold">1234</code>
+          <div className="mt-6 pt-4 border-t border-pink-100 text-[11px] text-slate-500 font-bold">
+            PIN Petugas Timer: <code className="text-[#8758CA] font-black">1234</code>
           </div>
         </motion.div>
       </div>

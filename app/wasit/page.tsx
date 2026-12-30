@@ -99,7 +99,7 @@ function WasitReorderCard({
               ? 'bg-[#FFD451] text-slate-900'
               : position === 3
               ? 'bg-amber-600 text-white'
-              : 'bg-slate-800 text-slate-300 border border-slate-700'
+              : 'bg-pink-100 text-[#8758CA] border border-pink-200'
           }`}
         >
           {isDnf ? 'DNF' : `#${position}`}
@@ -893,8 +893,8 @@ export default function WasitPage() {
               MASUK KE PANEL WASIT
             </button>
           </form>
-          <div className="mt-6 pt-4 border-t border-white/10 text-[11px] text-blue-300/70">
-            PIN Wasit: <code className="text-yellow-300 font-bold">1234</code> | Supervisor: <code className="text-yellow-300 font-bold">9999</code>
+          <div className="mt-6 pt-4 border-t border-pink-100 text-[11px] text-slate-500 font-bold">
+            PIN Wasit: <code className="text-[#8758CA] font-black">1234</code> | Supervisor: <code className="text-[#8758CA] font-black">9999</code>
           </div>
         </motion.div>
       </div>
@@ -1007,7 +1007,7 @@ export default function WasitPage() {
                   whileTap={{ scale: 0.98 }}
                   className={`p-3.5 sm:p-4 rounded-2xl border cursor-pointer transition-all flex items-center justify-between gap-3 shadow-md ${
                     isUnlocked
-                      ? 'bg-gradient-to-r from-emerald-950/40 to-slate-900 border-emerald-500/60 ring-2 ring-emerald-500/20'
+                      ? 'bg-emerald-50 border-emerald-400 ring-2 ring-emerald-300 text-slate-900 shadow-md'
                       : isFinal
                       ? 'bg-white border-[#FFD451] shadow-md text-slate-900'
                       : 'bg-white/90 hover:bg-white border-white/85 text-slate-900 shadow-sm'
@@ -1564,7 +1564,7 @@ export default function WasitPage() {
               </div>
 
               {moveError && (
-                <div className="p-2.5 bg-red-950/40 border border-red-500/40 text-red-300 rounded-xl text-xs font-bold">
+                <div className="p-2.5 bg-red-50 border border-red-300 text-red-700 rounded-xl text-xs font-bold">
                   {moveError}
                 </div>
               )}
@@ -1572,7 +1572,7 @@ export default function WasitPage() {
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   onClick={() => setIsMoveModalOpen(false)}
-                  className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-bold"
+                  className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold"
                 >
                   Batal
                 </button>
@@ -1653,7 +1653,7 @@ export default function WasitPage() {
                     setEmergencyPin('')
                     setEmergencyError('')
                   }}
-                  className="flex-1 py-2.5 bg-slate-800 text-slate-300 rounded-xl text-xs font-bold"
+                  className="flex-1 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold"
                 >
                   Batal
                 </button>

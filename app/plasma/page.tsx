@@ -361,7 +361,7 @@ export default function PlasmaDisplayPage() {
               <span>ARENA BERJALAN</span>
             </div>
           ) : isArenaTimerDone ? (
-            <div className="flex items-center gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-blue-500/20 border-2 border-blue-400 text-blue-300 text-xs sm:text-sm md:text-base font-black uppercase tracking-wider">
+            <div className="flex items-center gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-[#8758CA] border-2 border-white text-white text-xs sm:text-sm md:text-base font-black uppercase tracking-wider shadow-sm">
               <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400" />
               <span>FINISH • MENUNGGU WASIT</span>
             </div>
@@ -478,9 +478,9 @@ export default function PlasmaDisplayPage() {
                       }}
                       className={`h-full min-h-0 flex items-center justify-between px-3 sm:px-5 rounded-xl sm:rounded-2xl border transition-all ${
                         isDnf
-                          ? 'bg-gradient-to-r from-red-950/80 via-red-900/60 to-red-950/80 border-2 border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.3)]'
+                          ? 'bg-red-50/95 border-2 border-red-300 text-red-900 shadow-sm'
                           : position === 1
-                          ? 'bg-gradient-to-r from-yellow-500/20 via-amber-500/15 to-slate-800/90 border-2 border-yellow-400/70 shadow-[0_0_25px_rgba(250,204,21,0.25)]'
+                          ? 'bg-[#FFFBEB] border-2 border-[#FFD451] text-slate-900 shadow-md'
                           : position <= 3
                           ? 'bg-[#FFFBEB] border-[#FFD451] text-slate-900 shadow-md'
                           : 'bg-white/95 border-white/85 text-slate-900 shadow-sm'
