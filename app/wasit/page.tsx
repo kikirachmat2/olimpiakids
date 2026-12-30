@@ -115,7 +115,7 @@ function WasitReorderCard({
             >
               {p.bib_number}
             </span>
-            <span className="text-xs sm:text-sm font-bold text-slate-200 truncate uppercase">
+            <span className="text-xs sm:text-sm font-bold text-slate-900 truncate uppercase">
               {p.name}
             </span>
           </div>
@@ -866,10 +866,10 @@ export default function WasitPage() {
           <div className="w-16 h-16 bg-gradient-to-tr from-amber-400 to-yellow-300 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg text-slate-950 font-black text-2xl">
             👑
           </div>
-          <h1 className="font-display font-black text-2xl text-white tracking-wide uppercase">
+          <h1 className="font-display font-black text-2xl text-slate-900 tracking-wide uppercase">
             WASIT MASTER ARENA
           </h1>
-          <p className="text-xs text-blue-200 mt-1 mb-6">
+          <p className="text-xs text-slate-600 mt-1 mb-6">
             Pusat Kendali Match, Gembok, & Validasi Hasil
           </p>
 
@@ -882,7 +882,7 @@ export default function WasitPage() {
               value={pinInput}
               onChange={(e) => setPinInput(e.target.value)}
               placeholder="Masukkan 4 Digit PIN"
-              className="w-full bg-white/20 border-2 border-white/30 rounded-2xl px-4 py-3 text-center text-2xl font-black tracking-[0.5em] text-white placeholder:text-blue-300/50 placeholder:tracking-normal placeholder:text-sm focus:outline-none focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/20 transition-all"
+              className="w-full bg-pink-50 border-2 border-[#FF6F9C] rounded-2xl px-4 py-3 text-center text-2xl font-black tracking-[0.5em] text-slate-900 placeholder:text-slate-400 placeholder:tracking-normal placeholder:text-sm focus:outline-none focus:border-[#8758CA] focus:ring-4 focus:ring-pink-200 transition-all"
               autoFocus
             />
             {pinError && <p className="text-xs font-bold text-red-400">{pinError}</p>}
@@ -1027,7 +1027,7 @@ export default function WasitPage() {
                     </div>
 
                     <div className="min-w-0">
-                      <div className="font-display font-black text-sm sm:text-base text-white tracking-wide uppercase truncate">
+                      <div className="font-display font-black text-sm sm:text-base text-slate-900 tracking-wide uppercase truncate">
                         {m.title}
                       </div>
                       <div className="text-xs text-slate-600 font-bold mt-0.5">
@@ -1056,8 +1056,8 @@ export default function WasitPage() {
                 exit={{ opacity: 0, scale: 0.95 }}
                 className="w-full max-w-md bg-white/95 border-[3px] border-white rounded-3xl p-5 shadow-2xl space-y-4 text-slate-900"
               >
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                  <h3 className="font-display font-black text-base text-white uppercase flex items-center gap-2">
+                <div className="flex items-center justify-between border-b border-pink-100 pb-3">
+                  <h3 className="font-display font-black text-base text-slate-900 uppercase flex items-center gap-2">
                     <Users className="w-4 h-4 text-[#8758CA]" />
                     <span>Pindahkan Peserta Antar Match</span>
                   </h3>
@@ -1174,7 +1174,7 @@ export default function WasitPage() {
                   <div className="w-12 h-12 bg-red-500/20 text-red-400 rounded-2xl flex items-center justify-center mx-auto mb-2">
                     <ShieldAlert className="w-6 h-6" />
                   </div>
-                  <h3 className="font-display font-black text-base text-white uppercase">
+                  <h3 className="font-display font-black text-base text-slate-900 uppercase">
                     Reset Seluruh Database
                   </h3>
                   <p className="text-xs text-slate-600">
@@ -1352,7 +1352,7 @@ export default function WasitPage() {
                 {isLocked ? <Lock className="w-4 h-4" /> : isFinal ? '👑' : <Unlock className="w-4 h-4" />}
               </div>
               <div>
-                <div className="font-display font-black text-xs sm:text-sm text-white uppercase tracking-wider">
+                <div className="font-display font-black text-xs sm:text-sm text-slate-900 uppercase tracking-wider">
                   {isLocked
                     ? 'TERGEMBOK'
                     : isFinal
@@ -1491,7 +1491,7 @@ export default function WasitPage() {
           {/* Reset Match Button */}
           <button
             onClick={() => setEmergencyModal('RESET_MATCH')}
-            className="p-3 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl border border-slate-700"
+            className="p-3 bg-white hover:bg-pink-50 text-slate-700 hover:text-[#8758CA] rounded-xl border-2 border-pink-200 shadow-sm"
             title="Reset Match Ini"
           >
             <RefreshCw className="w-4 h-4" />
@@ -1507,16 +1507,16 @@ export default function WasitPage() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-2xl space-y-4"
+              className="w-full max-w-md bg-white/95 border-[3px] border-white rounded-3xl p-5 shadow-2xl space-y-4 text-slate-900"
             >
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 className="font-display font-black text-base text-white uppercase flex items-center gap-2">
+              <div className="flex items-center justify-between border-b border-pink-100 pb-3">
+                <h3 className="font-display font-black text-base text-slate-900 uppercase flex items-center gap-2">
                   <Users className="w-4 h-4 text-amber-400" />
                   <span>Pindahkan Peserta Antar Match</span>
                 </h3>
                 <button
                   onClick={() => setIsMoveModalOpen(false)}
-                  className="text-slate-400 hover:text-white text-sm"
+                  className="text-slate-500 hover:text-slate-900 text-sm"
                 >
                   ✕
                 </button>
@@ -1533,7 +1533,7 @@ export default function WasitPage() {
                     const p = (currentMatch?.participants || []).find((item) => item.bib_number === bib)
                     if (p) setSelectedChildToMove({ matchId: currentMatch.id, participant: p })
                   }}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400"
+                  className="w-full bg-white border-2 border-pink-200 rounded-xl p-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#FF6F9C]"
                 >
                   {(currentMatch?.participants || []).map((p) => (
                     <option key={p.bib_number} value={p.bib_number}>
@@ -1549,7 +1549,7 @@ export default function WasitPage() {
                 <select
                   value={targetMatchId}
                   onChange={(e) => setTargetMatchId(Number(e.target.value))}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400"
+                  className="w-full bg-white border-2 border-pink-200 rounded-xl p-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#FF6F9C]"
                 >
                   {matches.map((m) => {
                     const count = m.participants ? m.participants.length : 0
@@ -1596,7 +1596,7 @@ export default function WasitPage() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-2xl space-y-4"
+              className="w-full max-w-sm bg-white/95 border-[3px] border-white rounded-3xl p-5 shadow-2xl space-y-4 text-slate-900"
             >
               <div className="text-center space-y-1">
                 <div className="w-12 h-12 bg-red-500/20 text-red-400 rounded-2xl flex items-center justify-center mx-auto mb-2">
@@ -1637,7 +1637,7 @@ export default function WasitPage() {
                   value={emergencyPin}
                   onChange={(e) => setEmergencyPin(e.target.value)}
                   placeholder="Master PIN (4 Digit)"
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-center text-lg font-black tracking-widest text-white"
+                  className="w-full bg-white border-2 border-pink-200 rounded-xl px-3 py-2.5 text-center text-lg font-black tracking-widest text-slate-900"
                   autoFocus
                 />
               </div>

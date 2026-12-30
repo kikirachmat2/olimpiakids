@@ -343,10 +343,10 @@ export default function TimerPage() {
           <div className="w-16 h-16 bg-gradient-to-tr from-amber-400 to-yellow-300 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg text-slate-950 font-black text-2xl">
             ⏱️
           </div>
-          <h1 className="font-display font-black text-2xl text-white tracking-wide uppercase">
+          <h1 className="font-display font-black text-2xl text-slate-900 tracking-wide uppercase">
             MEJA TIMEKEEPER
           </h1>
-          <p className="text-xs text-blue-200 mt-1 mb-6">
+          <p className="text-xs text-slate-600 mt-1 mb-6">
             Panel Stopwatch Resmi Olimpiakids
           </p>
 
@@ -359,7 +359,7 @@ export default function TimerPage() {
               value={pinInput}
               onChange={(e) => setPinInput(e.target.value)}
               placeholder="Masukkan 4 Digit PIN"
-              className="w-full bg-white/20 border-2 border-white/30 rounded-2xl px-4 py-3 text-center text-2xl font-black tracking-[0.5em] text-white placeholder:text-blue-300/50 placeholder:tracking-normal placeholder:text-sm focus:outline-none focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/20 transition-all"
+              className="w-full bg-pink-50 border-2 border-[#FF6F9C] rounded-2xl px-4 py-3 text-center text-2xl font-black tracking-[0.5em] text-slate-900 placeholder:text-slate-400 placeholder:tracking-normal placeholder:text-sm focus:outline-none focus:border-[#8758CA] focus:ring-4 focus:ring-pink-200 transition-all"
               autoFocus
             />
             {pinError && <p className="text-xs font-bold text-red-400">{pinError}</p>}
@@ -389,7 +389,7 @@ export default function TimerPage() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-[#FF6F9C] via-[#FFB88E] to-[#FFD684] text-slate-900 flex flex-col justify-between selection:bg-[#FFD451] selection:text-slate-950 font-sans p-4">
         {/* Header Minimal */}
-        <header className="max-w-md w-full mx-auto flex items-center justify-between pb-3 border-b border-slate-800">
+        <header className="max-w-md w-full mx-auto flex items-center justify-between pb-3 border-b border-white/50">
           <div className="flex items-center gap-2.5">
             <span className="text-2xl">⏱️</span>
             <h1 className="font-display font-black text-base text-white uppercase tracking-wider flex items-center gap-2">
@@ -423,7 +423,7 @@ export default function TimerPage() {
               <span className="text-xs font-mono font-black text-[#8758CA] uppercase tracking-widest bg-pink-50 px-3 py-1 rounded-full border border-pink-200">
                 {session.matchTitle || 'MATCH 1'}
               </span>
-              <h2 className="font-display font-black text-xl sm:text-2xl text-white tracking-wide uppercase mt-3">
+              <h2 className="font-display font-black text-xl sm:text-2xl text-slate-900 tracking-wide uppercase mt-3">
                 {isMatchFinal ? 'MATCH SELESAI' : 'TIMER TERKUNCI'}
               </h2>
             </div>
@@ -455,7 +455,7 @@ export default function TimerPage() {
   return (
     <div className="h-[100dvh] overflow-hidden bg-gradient-to-b from-[#FF6F9C] via-[#FFB88E] to-[#FFD684] text-slate-900 flex flex-col justify-between selection:bg-[#FFD451] selection:text-slate-950 font-sans p-3 sm:p-4">
       {/* Top Header */}
-      <header className="max-w-md w-full mx-auto flex items-center justify-between pb-3 border-b border-slate-800 shrink-0">
+      <header className="max-w-md w-full mx-auto flex items-center justify-between pb-3 border-b border-white/50 shrink-0">
         <div className="flex items-center gap-2.5">
           <span className="text-2xl">⏱️</span>
           <div>
@@ -483,7 +483,7 @@ export default function TimerPage() {
         {/* BIG NEON STOPWATCH DISPLAY */}
         <div
           className={`bg-[#8758CA] text-white border-[3px] border-white/85 rounded-3xl p-4 sm:p-5 text-center shadow-xl relative overflow-hidden shrink-0 transition-colors duration-150 ${
-            splitFlash ? 'border-emerald-400 ring-4 ring-emerald-400/20' : 'border-slate-800'
+            splitFlash ? 'border-emerald-400 ring-4 ring-emerald-400/20' : 'border-white/85'
           }`}
         >
           <div className="text-[10px] font-mono font-black uppercase tracking-widest text-white/90 mb-1 flex items-center justify-center gap-1.5">
@@ -596,7 +596,7 @@ export default function TimerPage() {
               <div className="w-12 h-12 bg-pink-50 text-[#FF6F9C] rounded-2xl flex items-center justify-center mx-auto">
                 <RotateCcw className="w-6 h-6" />
               </div>
-              <h3 className="font-display font-black text-base text-white uppercase">
+              <h3 className="font-display font-black text-base text-slate-900 uppercase">
                 Ulang Stopwatch Match Ini?
               </h3>
               <p className="text-xs text-slate-600">
